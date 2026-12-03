@@ -145,6 +145,10 @@ cp AGENTS.md /path/to/your-project/AGENTS.md
 - 不要提交密钥、客户数据或内部地址。
 - 提交用 GitHub noreply 邮箱，别暴露真实邮箱。
 
+## 广告
+
+推广链接：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT) — API 中转站，主打 `deepseek-v4.1-flash`，缓存命中率 99.97%+。
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
