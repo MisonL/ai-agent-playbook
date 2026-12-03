@@ -19,6 +19,7 @@
 - [怎么用](#怎么用)
 - [推荐搭配](#推荐搭配)
   - [开发范式](#开发范式)
+    - [推广](#推广)
   - [Skill](#skill)
   - [CLI 工具](#cli-工具)
   - [软件](#软件)
@@ -94,6 +95,8 @@ cp AGENTS.md /path/to/your-project/AGENTS.md
 | Orca 移动端用得多 | Claude Code 主力；dsh-tui 兼容性不够好 |
 
 主力开发需要长上下文和稳定的工具调用；Codex 的强项是审查和研究，不要让它长期占着主开发位。模型和上下文按账号/渠道能力来，1M context 和视觉不是所有套餐都稳定，先确认可用再开。
+
+#### 推广
 
 > 推广链接：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`，缓存命中率 99.97%+。
 
