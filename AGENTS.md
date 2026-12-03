@@ -373,6 +373,8 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 
 提交前 `git status` 和 `git diff` 自己看一遍，只 add 想提交的文件。密钥、`.env`、本地配置、生成物、大二进制、IDE 文件，别提交。
 
+提交邮箱用 GitHub noreply（`<id>+<username>@users.noreply.github.com`）；GitHub 设置里开“Keep my email addresses private”和“Block command line pushes that expose my email”；`git config user.email` 用它，别把真实邮箱写进 commit、README、package.json。
+
 别重写共享历史，别对受保护分支 force-push。只在自己的功能分支上用 `--force-with-lease`。已经推上去的提交要撤，用 `revert`，别用 `reset`。
 
 别擅自 rebase 别人正在用的分支，别删别人的分支。别绕过 hook（`--no-verify`），除非明确授权。

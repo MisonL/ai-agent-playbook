@@ -143,6 +143,7 @@ cp AGENTS.md /path/to/your-project/AGENTS.md
 - PR 请保持“一条规则一个场景”，能落到动作上。
 - 项目特例不要回填全局；放项目自己的 `AGENTS.md` 或项目级 skill。
 - 不要提交密钥、客户数据或内部地址。
+- 提交用 GitHub noreply 邮箱，别暴露真实邮箱。
 
 ## License
 
