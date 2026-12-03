@@ -77,6 +77,8 @@ cp AGENTS.md /path/to/your-project/AGENTS.md
 
 主力开发需要长上下文和稳定的工具调用；Codex 的强项是审查和研究，不要让它长期占着主开发位。模型和上下文按账号/渠道能力来，1M context 和视觉不是所有套餐都稳定，先确认可用再开。
 
+> 推广链接：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT) — API 中转站，主打 `deepseek-v4.1-flash`，缓存命中率 99.97%+。
+
 ### Skill
 
 | 任务 | 推荐 skill |
@@ -144,10 +146,6 @@ cp AGENTS.md /path/to/your-project/AGENTS.md
 - 项目特例不要回填全局；放项目自己的 `AGENTS.md` 或项目级 skill。
 - 不要提交密钥、客户数据或内部地址。
 - 提交用 GitHub noreply 邮箱，别暴露真实邮箱。
-
-## 广告
-
-推广链接：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT) — API 中转站，主打 `deepseek-v4.1-flash`，缓存命中率 99.97%+。
 
 ## License
 
