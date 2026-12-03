@@ -1,0 +1,149 @@
+# AI Agent Playbook
+
+一份给人看、也给 agent 读的 AI 开发协作手册：怎么接活、怎么改代码、怎么评审、怎么发布、怎么不把库删了。
+
+[![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
+[![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
+[![Status](https://img.shields.io/badge/status-v1.0-2ea44f)](AGENTS.md)
+[![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+
+> [!NOTE]
+> 当前版本：v1.0 · 2026-12-03。正文共 31 节，约 1000 行。
+>
+> 这是通用基线，不是一次性全上的流程。小项目先保命，流程按团队、风险、用户量逐步加。
+
+## 为什么有这份东西
+
+AI agent 很快，但缺判断。真正的事故往往不是“不会写代码”，而是：
+
+- 在错误的环境里跑了正确的命令；
+- 为了过测试、过检查，顺手加了 `--force`；
+- 把生产凭据带到了开发机；
+- 清理时把 `$HOME` 当成了临时目录。
+
+这份手册把这些教训写成可执行的规则，覆盖从动手到上线、从代码到文档、从本机到三端 H5。
+
+## 里面有什么
+
+```mermaid
+flowchart LR
+  A[总则与做事方式] --> B[安全与数据]
+  B --> C[工程与交付]
+  C --> D[协作与资源]
+  D --> E[工具与环境]
+  E --> F[运行与收尾]
+```
+
+| 部分 | 你会读到 |
+| --- | --- |
+| 一、总则与做事方式 | 态度、沟通与证据、动手前、找文件、改什么、怎么算做完 |
+| 二、安全与数据 | 安全底线、应用安全、防删库、数据库 |
+| 三、工程与交付 | 技术选型与架构、设计评审、设计审美、GitHub/GitLab、发布、环境链路、日志、文档 |
+| 四、协作与资源 | 和人协作、worker/subagent、长任务、常驻会话与清理 |
+| 五、工具与环境 | 装工具/换源、跨平台、SSH、Docker、Orca、ego-browser、联网搜索、Skills/MCP |
+| 六、运行与收尾 | 生产/共享主机、常见坑、维护 |
+
+正文在 [AGENTS.md](AGENTS.md)，文件开头有完整目录和阅读路径。
+
+## 怎么用
+
+| 场景 | 做法 |
+| --- | --- |
+| 全局使用 | 把 `AGENTS.md` 放到 `~/.agents/AGENTS.md`，让 Claude Code / Codex / dsh 引用 |
+| 单项目使用 | 复制到项目根目录当 `AGENTS.md`，删掉不适用的部分 |
+| 团队使用 | 先对齐，再补项目特例；项目流程放项目 `AGENTS.md` 或项目级 skill |
+
+```bash
+# 复制到你的项目
+cp AGENTS.md /path/to/your-project/AGENTS.md
+```
+
+> [!TIP]
+> 不要整份照搬。先读「总则与做事方式」和「安全与数据」，其余按任务查。
+
+## 推荐搭配
+
+工具是搭配建议，不是硬依赖。按项目现有栈来，不要为了这份清单换工具。
+
+### 开发范式
+
+| 场景 | 推荐 |
+| --- | --- |
+| 主力开发 | Claude Code / dsh-tui |
+| 代码评审、研究 | Codex |
+| Claude Code / dsh-tui 模型 | `deepseek-v4.1-flash`；1M context，800k 自动压缩；开视觉 |
+| Codex 模型 | `gpt-6.1-sol` / `gpt-6.2-sol` |
+| Orca 移动端用得多 | Claude Code 主力；dsh-tui 兼容性不够好 |
+
+主力开发需要长上下文和稳定的工具调用；Codex 的强项是审查和研究，不要让它长期占着主开发位。模型和上下文按账号/渠道能力来，1M context 和视觉不是所有套餐都稳定，先确认可用再开。
+
+### Skill
+
+| 任务 | 推荐 skill |
+| --- | --- |
+| 需求/方案 | [`superpowers:brainstorming`](https://github.com/obra/superpowers)、[`superpowers:writing-plans`](https://github.com/obra/superpowers) |
+| 隔离开发 | [`superpowers:using-git-worktrees`](https://github.com/obra/superpowers) |
+| 核心测试 | [`superpowers:test-driven-development`](https://github.com/obra/superpowers) |
+| 排查 bug | [`superpowers:systematic-debugging`](https://github.com/obra/superpowers) |
+| 交付前 | [`superpowers:verification-before-completion`](https://github.com/obra/superpowers) |
+| 代码评审 | [`superpowers:requesting-code-review`](https://github.com/obra/superpowers)、[`code-review`](https://docs.coderabbit.ai/cli)、[`security-review`](https://claude.com/claude-code)（内置） |
+| Orca 多代理 | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca)、[`workers-best-practices`](https://github.com/stablyai/orca) |
+| 前端/设计 | [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance)、[`make-interfaces-feel-better`](https://github.com/jakubkrehel/make-interfaces-feel-better)、[`dataviz`](https://claude.com/claude-code)（内置）、[`web-perf`](https://claude.com/claude-code)（内置） |
+| 浏览器 | [`ego-browser`](https://github.com/citrolabs/ego-lite) |
+| 文档/知识库 | [`convert-documents-to-markdown`](https://claude.com/claude-code)（随环境提供）、[`weknora-kb-format`](https://github.com/Tencent/WeKnora) |
+| 联网检索 | [`keenable-cli`](https://github.com/keenableai/keenable-cli)、[`tavily-research`](https://github.com/tavily-ai/skills)、[`firecrawl`](https://github.com/firecrawl/firecrawl) |
+| 项目级 skill | [`skill-creator`](https://github.com/anthropics/skills/tree/main/skills/skill-creator)、[`superpowers:writing-skills`](https://github.com/obra/superpowers) |
+
+### CLI 工具
+
+只列专用 CLI；`git`、`curl`、`docker`、`ssh`、`tmux`、`npm` 这些系统/基础命令不在这里重复。
+
+| 工具 | 用途 | 搭配 skill |
+| --- | --- | --- |
+| [`orca`](https://github.com/stablyai/orca) | 工作区、终端、worker、automation | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca)、[`workers-best-practices`](https://github.com/stablyai/orca) |
+| [`gh`](https://cli.github.com) / [`glab`](https://gitlab.com/gitlab-org/cli) | GitHub / GitLab | — |
+| [`keenable`](https://github.com/keenableai/keenable-cli) | 搜索、单页抓取 | [`keenable-cli`](https://github.com/keenableai/keenable-cli) |
+| [`tvly`](https://github.com/tavily-ai/cli) | 深度研究、多源检索 | [`tavily-research`](https://github.com/tavily-ai/skills) |
+| [`firecrawl`](https://github.com/firecrawl/firecrawl) | 抓站、爬站、结构化抽取 | [`firecrawl`](https://github.com/firecrawl/firecrawl) |
+| [`ego-browser`](https://github.com/citrolabs/ego-lite) | 真实浏览器操作 | [`ego-browser`](https://github.com/citrolabs/ego-lite) |
+
+### 软件
+
+| 软件 | 用途 | 搭配 skill |
+| --- | --- | --- |
+| [Claude Code](https://claude.com/claude-code) / [Codex](https://github.com/openai/codex) / [dsh-tui](https://github.com/ccch1mneyyy/dsh-TUI) | 跑 agent | [`superpowers:*`](https://github.com/obra/superpowers)、[Anthropic skills](https://github.com/anthropics/skills) |
+| [Orca](https://github.com/stablyai/orca) | 多工作区、多 agent 编排 | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca)、[`workers-best-practices`](https://github.com/stablyai/orca) |
+| [Windows Terminal](https://github.com/microsoft/terminal) | Windows 终端 | — |
+| [Git Bash](https://git-scm.com/downloads) | Windows 下的 Unix shell | — |
+| [PowerShell 7+](https://github.com/PowerShell/PowerShell) | Windows 脚本 | — |
+| [Kiri](https://github.com/libracoder/kiri) | macOS/Windows 办公电脑容器，替代 Docker Desktop | — |
+| [Docker CE](https://docs.docker.com/engine/install/) | Linux 服务器/开发机容器 | — |
+
+> 办公电脑不推荐 Docker Desktop（dddd）；macOS/Windows 用 Kiri，Linux 用 Docker CE。
+
+## 适合谁
+
+- 用 Claude Code、Codex、dsh-tui、Orca 等工具写代码的人。
+- 需要给团队定一套 AI 开发底线的 tech lead。
+- 被 agent 的“我修好了”坑过的人。
+
+## 不适合谁
+
+- 想要一套一键配置、开箱即用的框架。
+- 想要替代项目自己的架构文档、API 文档和 runbook。
+- 小项目想一上来就上完整流程。
+
+## 设计参考
+
+视觉和交互参考 Claude 的暖白/珊瑚体系，以及 Linear、Vercel、Stripe、Raycast、Apple HIG 的排版和交互原则；只学原则，不抄皮。
+
+## 参与
+
+- 发现规则不通用、过时或互相矛盾，开 issue。
+- PR 请保持“一条规则一个场景”，能落到动作上。
+- 项目特例不要回填全局；放项目自己的 `AGENTS.md` 或项目级 skill。
+- 不要提交密钥、客户数据或内部地址。
+
+## License
+
+MIT. See [LICENSE](LICENSE).
