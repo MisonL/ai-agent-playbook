@@ -75,18 +75,14 @@ flowchart LR
 ```bash
 DEST=/path/to/your-project/AGENTS.md
 if [ -e "$DEST" ] || [ -L "$DEST" ]; then
-  if [ -f "$DEST" ] && [ ! -L "$DEST" ]; then
-    BAK="$DEST.bak-$(date +%Y%m%d-%H%M%S)-$$"
-    cp -- "$DEST" "$BAK" && echo "已备份为 $BAK"
-  fi
-  echo "$DEST 已存在，不会整份覆盖。对照它挑要采用的条目。"
+  echo "$DEST 已存在：先自己备份，再对照着挑要采用的条目，别整份覆盖。"
   exit 1
 fi
 cp AGENTS.md "$DEST"
 ```
 
 > [!WARNING]
-> 已有 `AGENTS.md` 的项目里，直接 `cp` 会静默丢掉原有约定。上面这条命令会先备份再停下，合并由你自己做。
+> 已有 `AGENTS.md` 的项目里，直接 `cp` 会静默丢掉原有约定。上面这条只做检测：目标已经存在（文件、目录或软链都算）就停下，不碰它；备份和合并由你自己做。
 
 > [!TIP]
 > 不要整份照搬。先读「总则与做事方式」和「安全与数据」，其余按任务查。
