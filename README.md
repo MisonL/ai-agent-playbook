@@ -4,7 +4,7 @@
 
 [![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
 [![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
-[![Status](https://img.shields.io/badge/status-v1.1--dev-2ea44f)](AGENTS.md)
+[![Status](https://img.shields.io/badge/status-v1.1--dev-yellowgreen)](AGENTS.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 > [!NOTE]
@@ -56,7 +56,7 @@ flowchart LR
 | 部分 | 你会读到 |
 | --- | --- |
 | 一、总则与做事方式 | 态度、沟通与证据、动手前、找文件、改什么、怎么算做完 |
-| 二、安全与数据 | 安全底线、应用安全、Agent 安全、云凭据、防删库、数据库 |
+| 二、安全与数据 | 安全底线、应用安全、云凭据、防删库、数据库 |
 | 三、工程与交付 | 技术选型与架构、设计评审、设计审美、GitHub/GitLab、发布、环境链路、日志、文档 |
 | 四、协作与资源 | 和人协作、worker/subagent、长任务、常驻会话与清理 |
 | 五、工具与环境 | 装工具/换源、跨平台、SSH、Docker、Orca、ego-browser、联网搜索、Skills/MCP |
