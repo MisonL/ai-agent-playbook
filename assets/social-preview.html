@@ -2,21 +2,26 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>AI Agent Playbook — social preview</title>
+<title>AI Agent Playbook - social preview</title>
 <!--
   GitHub Social preview 生成器（1280x640）。
 
-  为什么它在仓库里：Social preview 图不在 git 里，GitHub 也只允许从网页
-  Settings 上传（REST API 没有这个端点，PATCH /repos 带 social_preview_image
-  会被静默忽略）。把模板留在仓库，改文案时不用从零重做版式。
+  为什么它在仓库里：GitHub 托管的 Social preview 图只存在仓库 Settings 里，
+  没有版本控制，也拿不到副本。GitHub 也没开放这个能力（官方 OpenAPI 描述
+  里没有任何 social preview 端点；PATCH /repos 的 27 个可写字段里没有
+  social_preview_image，传了会被静默忽略）。所以那张图只能从网页 Settings
+  手工上传。把生成它的模板留在仓库，改文案时不用从零重做版式。
 
-  怎么用：
-    1. 用浏览器打开本文件
-    2. 视口设为 1280x640，截图为 PNG
-    3. 到仓库 Settings 页面最底部「Social preview」上传
+  这里只放模板，不放渲染结果：PNG 是生成物，按第 13 节「生成物别提交」
+  不纳入版本控制。渲染一次的命令：
+    chrome --headless=new --window-size=1280,640 \
+      --screenshot=social-preview.png assets/social-preview.html
+  渲染完到仓库 Settings 页面最底部「Social preview」上传。
 
-  刻意不在图上写版本号：版本已经有徽章、README、CHANGELOG 三处，图上的
-  版本号只会随着发版过期，还改不了自动化。
+  刻意不在图上写版本号：版本已经有 README 徽章、README 说明、CHANGELOG
+  三处；图只能手工改，多一处版本号就多一处必然过期的地方。
+
+  页脚分隔符是中文排版里的间隔号，属于版面设计的一部分，不是正文标点。
 -->
 <style>
   :root {
