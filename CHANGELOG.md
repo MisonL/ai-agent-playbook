@@ -2,6 +2,12 @@
 
 本文件记录对外可见的变更。分类用 Keep a Changelog，版本号遵循 SemVer。
 
+## [Unreleased]
+
+### Added
+
+- 待办（尚未执行，勿当作已完成）：本 PR 合并后打 annotated tag `v1.1` 指向合并 commit；回溯打 `v1.0` 指向 `4560a94`，兑此前 README 对 v1.0 的声称。
+
 ## v1.1 · 2026-12-04
 
 按独立评审结论，修掉「手册自己没遵守自己写的规则」的几处，并补齐 agent 安全的具体约束。
@@ -9,7 +15,7 @@
 ### Added
 
 - 正文第 7 节新增「Agent 安全」小节：工具权限分级（只读 / 可写工作区 / 可改版本控制 / 可动生产与外部系统，按任务开到最低一级，跨级由人批）；模型输出作为下游输入时按外部输入校验，不因「是模型写的」免检。
-- 本 `CHANGELOG.md`，以及 `v1.0`、`v1.1` annotated tag——此前 README 声称 v1.0 但仓库没有任何 tag，版本号、tag 与 changelog 三处对不上（正文第 14 节自己要求一致）。
+- 本 `CHANGELOG.md`。此前 README 声称 v1.0，但仓库没有任何 tag，也没有 changelog，版本号、tag 与 changelog 三处对不上——正文第 14 节自己要求这三处一致。tag 本身尚未打，见顶部 `[Unreleased]`。
 - README「推荐搭配」新增清单时效标注（截至 2026-12-03）和链接性质说明：表内链接是项目或产品主页，不是该 skill 的安装页。
 - README「参与」新增发布与同步口径：本仓库是作者全局指令的发布物，改动先并入真源再同步发版，外部 PR 不因合并而直接改变作者本机 agent 行为。
 
@@ -22,7 +28,7 @@
 
 ### Removed
 
-- README 中 `weknora-kb-format` 指向 `github.com/Tencent/WeKnora` 的链接：该仓库内不存在同名 skill（实测只有 `cli/skills/weknora-rag-search`、`weknora-shared` 等），链接会把人带到产品首页。改为文字说明「作者自建 skill，未公开发布，没有安装入口」。
+- README 中 `weknora-kb-format` 指向 `github.com/Tencent/WeKnora` 的链接：该仓库内不存在同名 skill。核查方式：`gh api "repos/Tencent/WeKnora/git/trees/main?recursive=1" --jq '.tree[].path'` 只列出 `cli/skills/weknora-rag-search`、`cli/skills/weknora-shared`、`examples/skills/pdf-processing` 等，无 `weknora-kb-format`。链接会把人带到产品首页。改为文字说明「作者自建 skill，未公开发布，没有安装入口」。
 
 ## v1.0 · 2026-12-03
 
