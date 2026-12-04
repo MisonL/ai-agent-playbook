@@ -75,8 +75,8 @@ flowchart LR
 ```bash
 DEST=/path/to/your-project/AGENTS.md
 if [ -e "$DEST" ]; then
-  cp "$DEST" "$DEST.bak-$(date +%Y%m%d)"
-  echo "$DEST 已存在，已备份为 $DEST.bak-*。别整份覆盖：对照备份挑要采用的条目。"
+  [ -f "$DEST" ] && cp "$DEST" "$DEST.bak-$(date +%Y%m%d)" && echo "已备份为 $DEST.bak-*"
+  echo "$DEST 已存在，不会整份覆盖。对照它挑要采用的条目。"
   exit 1
 fi
 cp AGENTS.md "$DEST"
