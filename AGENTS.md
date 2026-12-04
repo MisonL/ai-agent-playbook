@@ -169,6 +169,7 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 - CSRF：状态变更接口校验 CSRF token 或 SameSite cookie；CORS 只允许白名单 origin，别用 `*` 带 credentials。
 - 会话：Cookie 用 `HttpOnly`、`Secure`、`SameSite`；token 别长期放 localStorage；刷新和退出要能失效。
 - 输入：SQL 参数化；URL、文件、回调地址做 allowlist；防 SSRF，别让用户控制内网地址；上传校验类型/大小/内容，存到 Web 根外。
+- agent 自己产出的内容也算外部输入：要进 SQL、shell、配置文件或工单系统时，按上面的参数化、allowlist、转义同样处理，别因为「是模型写的」免检。
 - 限流：登录、验证码、导出、写接口要限流；防撞库和刷接口。
 - 响应头：CSP、HSTS、`X-Content-Type-Options`、`Referrer-Policy`，按项目能力配。
 - 依赖：锁版本、审计漏洞、别引入来路不明的包；CI 里跑依赖检查。
@@ -216,6 +217,7 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 
 - agent 跑在容器/VM 里，不挂 home、不挂 Docker socket、文件系统只读、网络受限，只给工作区。
 - 不开 auto-approve/YOLO；破坏性操作必须人工确认资源名。
+- 权限默认只开到满足任务的最低一级（只读 / 可写工作区 / 可改版本控制 / 可动生产与外部系统），提级由人按次批；提级不豁免上面两条的全部边界，改变的只是谁来批。默认拒绝的命令仍按「默认拒绝的命令」由人确认资源名后放行。
 - 记录命令、解析后的目标、输出；别让 agent 删日志或 transcript。
 - 出事后先停代理、保全现场，再恢复；不要让它继续“修”。
 
@@ -698,7 +700,7 @@ Claude Code、Codex、dsh 这类长驻会话，通常有磁盘会话和 resume�
 
 先看这个工具是怎么装的（原生、npm、自己管理），再决定怎么升级。很多 update 在非交互终端里会悄悄失败，需要伪终端。
 
-npm 全局包用 `npm i -g <pkg>@latest`。注意包管理器的 install script 白名单（比如 `strict-allow-scripts`）可能把依赖脚本挡掉；升级完用 `--version` 跑一下。
+npm 全局包用 `npm i -g <pkg>@latest`，这只说全局 CLI；项目依赖照旧锁版本、看 lockfile，别在 `package.json` 里写 `@latest`。注意包管理器的 install script 白名单（比如 `strict-allow-scripts`）可能把依赖脚本挡掉；升级完用 `--version` 跑一下。
 
 一个 CLI 只留一份，放在 PATH 前面。重复的副本清掉，别让旧版本把新版本遮住。
 
@@ -813,7 +815,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 先看再动：`docker ps`、`docker compose ps`、`docker stats`、`docker system df`，确认容器是谁的、在跑什么、数据在哪个卷。别上来就 restart、rm 或 prune。
 
-生产容器不随便重启或重建。能热更的配置优先 `docker update`，或者按计划重启；`--force-recreate` 会把 `docker update` 加的限核、限内存丢掉，重建前先记下来。
+生产容器不随便重启或重建。`docker update` 只能改资源限制和重启策略（具体能改哪些看 `docker update --help`），改环境变量、挂载、端口必须重建；能靠它解决的先别重建，不能的就按计划重启。两个坑：`--rm` 起的容器改不了重启策略，Windows 容器不支持 `docker update`。`--force-recreate` 会把 `docker update` 加的限核、限内存丢掉，重建前先记下来。
 
 给容器加资源边界：`--cpus`、`--memory`、`--pids-limit`。`docker stats` 在高压下会失真，Docker Desktop 里看到的还是 VM 的数；判断整机压力以宿主机 `ps` 为准。
 
@@ -1022,4 +1024,4 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 
 新加的规则要能落到动作上，一条规则对一个场景，别写口号。
 
-定期清理过时的规则；重要改动记下日期和原因。
+定期清理过时的规则；重要改动记下日期和原因。对外可见的改动——删规则、改口径、新增小节——记入所在仓库根的 `CHANGELOG.md`，格式和版本口径见「发布、版本和包」；还没做的事放 `[Unreleased]`，别写成已完成。纯措辞打磨不必进 changelog。
