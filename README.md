@@ -4,19 +4,20 @@
 
 [![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
 [![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
-[![Status](https://img.shields.io/badge/status-v1.1.3-2ea44f)](AGENTS.md)
+[![Status](https://img.shields.io/badge/status-v1.2.0-2ea44f)](AGENTS.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 ![AI Agent Playbook：和 AI agent 一起干活的工程协作手册](assets/social-preview.png)
 
 > [!NOTE]
-> 当前版本：v1.1.3 · 2026-12-04。正文共 31 节，约 1030 行。
+> 当前版本：v1.2.0 · 2026-12-05。正文共 31 节，约 1050 行。
 >
 > **给谁看**：用 Claude Code、Codex、dsh-tui、Orca 写代码的人，以及要给团队定 AI 底线的人。不适合谁见[文末](#不适合谁)。
 >
 > 这是通用基线，不是一次性全上的流程。小项目先保命，流程按团队、风险、用户量逐步加。
 
-## 目录
+<details>
+<summary>目录</summary>
 
 - [为什么有这份东西](#为什么有这份东西)
 - [里面有什么](#里面有什么)
@@ -33,6 +34,8 @@
 - [参与](#参与)
 - [License](#license)
 
+</details>
+
 > 直接分享某一节：在页面地址后加锚点，例如 `https://github.com/MisonL/ai-agent-playbook#开发范式`。
 
 ## 为什么有这份东西
@@ -44,7 +47,7 @@ AI agent 很快，但缺判断。真正的事故往往不是“不会写代码�
 - 把生产凭据带到了开发机；
 - 清理时把 `$HOME` 当成了临时目录。
 
-这份手册把这些教训写成可执行的规则，覆盖从动手到上线、从代码到文档、从本机到三端 H5。
+这份手册把这些教训写成能直接照做的动作和检查点，覆盖从动手到上线、从代码到文档、从本机到三端 H5。它故意不配套脚本：门禁和守卫按项目自己建，手册只负责说清什么算过、什么算红（正文第 17 节）。
 
 ## 里面有什么
 
@@ -186,6 +189,7 @@ cp AGENTS.md "$DEST"
 - 提交用 GitHub noreply 邮箱，别暴露真实邮箱。
 - 发布与同步口径：本仓库是作者全局指令的**发布物**。改动先并入作者真源，再同步到这里并打 tag；外部 PR 经评审后由作者并入真源再发版，不会因为 PR 被合并就直接改变他本机 agent 的行为。
 - 版本号、tag 与 [CHANGELOG](CHANGELOG.md) 三处保持一致；删规则或改口径要在 CHANGELOG 单独写清影响谁、怎么迁移。
+- 版本号写法：本仓库从 `v1.1.1` 起一律三段式 `vMAJOR.MINOR.PATCH`。更早的 `v1.0`、`v1.1` 是两段式，已发布的 tag 不移动，也不拿它们当后来的写法范例。
 
 ## License
 
