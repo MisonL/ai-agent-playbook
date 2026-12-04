@@ -4,11 +4,11 @@
 
 [![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
 [![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
-[![Status](https://img.shields.io/badge/status-v1.0-2ea44f)](AGENTS.md)
+[![Status](https://img.shields.io/badge/status-v1.1-2ea44f)](AGENTS.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 > [!NOTE]
-> 当前版本：v1.0 · 2026-12-03。正文共 31 节，约 1000 行。
+> 当前版本：v1.1 · 2026-12-04。正文共 31 节，约 1030 行。
 >
 > 这是通用基线，不是一次性全上的流程。小项目先保命，流程按团队、风险、用户量逐步加。
 
@@ -68,14 +68,22 @@ flowchart LR
 
 | 场景 | 做法 |
 | --- | --- |
-| 全局使用 | 把 `AGENTS.md` 放到 `~/.agents/AGENTS.md`，让 Claude Code / Codex / dsh 引用 |
-| 单项目使用 | 复制到项目根目录当 `AGENTS.md`，删掉不适用的部分 |
+| 全局使用 | 放到 `~/.agents/AGENTS.md`，让 Claude Code / Codex / dsh 引用；已有自己的全局指令时，挑要采用的条目合并进去，别整份替换 |
+| 单项目使用 | 项目里已有 `AGENTS.md` 就先备份对照着合并，别直接盖 |
 | 团队使用 | 先对齐，再补项目特例；项目流程放项目 `AGENTS.md` 或项目级 skill |
 
 ```bash
-# 复制到你的项目
-cp AGENTS.md /path/to/your-project/AGENTS.md
+DEST=/path/to/your-project/AGENTS.md
+if [ -e "$DEST" ]; then
+  cp "$DEST" "$DEST.bak-$(date +%Y%m%d)"
+  echo "$DEST 已存在，已备份为 $DEST.bak-*。别整份覆盖：对照备份挑要采用的条目。"
+  exit 1
+fi
+cp AGENTS.md "$DEST"
 ```
+
+> [!WARNING]
+> 已有 `AGENTS.md` 的项目里，直接 `cp` 会静默丢掉原有约定。上面这条命令会先备份再停下，合并由你自己做。
 
 > [!TIP]
 > 不要整份照搬。先读「总则与做事方式」和「安全与数据」，其余按任务查。
@@ -83,6 +91,8 @@ cp AGENTS.md /path/to/your-project/AGENTS.md
 ## 推荐搭配
 
 工具是搭配建议，不是硬依赖。按项目现有栈来，不要为了这份清单换工具。
+
+下面这份清单截至 **2026-12-03**。模型 ID、工具版本和 skill 名称都会先过时，用之前自己核当前版本；表里的链接是项目或产品主页，不是该 skill 的安装页——内置 skill 随对应工具提供，第三方的按名字去它仓库的 skills 目录找。
 
 ### 开发范式
 
@@ -98,7 +108,7 @@ cp AGENTS.md /path/to/your-project/AGENTS.md
 
 #### 推广
 
-> 推广链接：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`，缓存命中率 99.97%+。
+> 推广链接（含返佣：`aff` 参数会随点击发给服务商）：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`；「缓存命中率 99.97%+」是服务商自述，作者未实测。
 
 ### Skill
 
@@ -113,7 +123,7 @@ cp AGENTS.md /path/to/your-project/AGENTS.md
 | Orca 多代理 | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca)、[`workers-best-practices`](https://github.com/stablyai/orca) |
 | 前端/设计 | [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance)、[`make-interfaces-feel-better`](https://github.com/jakubkrehel/make-interfaces-feel-better)、[`dataviz`](https://claude.com/claude-code)（内置）、[`web-perf`](https://claude.com/claude-code)（内置） |
 | 浏览器 | [`ego-browser`](https://github.com/citrolabs/ego-lite) |
-| 文档/知识库 | [`convert-documents-to-markdown`](https://claude.com/claude-code)（随环境提供）、[`weknora-kb-format`](https://github.com/Tencent/WeKnora) |
+| 文档/知识库 | [`convert-documents-to-markdown`](https://claude.com/claude-code)（随环境提供）、`weknora-kb-format`（作者自建 skill，未公开发布，没有安装入口） |
 | 联网检索 | [`keenable-cli`](https://github.com/keenableai/keenable-cli)、[`tavily-research`](https://github.com/tavily-ai/skills)、[`firecrawl`](https://github.com/firecrawl/firecrawl) |
 | 项目级 skill | [`skill-creator`](https://github.com/anthropics/skills/tree/main/skills/skill-creator)、[`superpowers:writing-skills`](https://github.com/obra/superpowers) |
 
@@ -167,6 +177,8 @@ cp AGENTS.md /path/to/your-project/AGENTS.md
 - 项目特例不要回填全局；放项目自己的 `AGENTS.md` 或项目级 skill。
 - 不要提交密钥、客户数据或内部地址。
 - 提交用 GitHub noreply 邮箱，别暴露真实邮箱。
+- 发布与同步口径：本仓库是作者全局指令的**发布物**。改动先并入作者真源，再同步到这里并打 tag；外部 PR 经评审后由作者并入真源再发版，不会因为 PR 被合并就直接改变他本机 agent 的行为。
+- 版本号、tag 与 [CHANGELOG](CHANGELOG.md) 三处保持一致；删规则或改口径要在 CHANGELOG 单独写清影响谁、怎么迁移。
 
 ## License
 

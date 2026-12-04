@@ -174,6 +174,13 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 - 依赖：锁版本、审计漏洞、别引入来路不明的包；CI 里跑依赖检查。
 - 日志：不记录密码、token、身份证、手机号；要排查就脱敏或只记 ID。
 
+#### Agent 安全
+
+- 工具权限分级：给 agent 的能力按「只读」「可写工作区」「可改版本控制」「可动生产与外部系统」分级，按任务开到最低一级；纯检索和复核就别给编辑和 shell，跨级操作由人批。
+- 模型输出不是可信输入：agent 写的东西要进 SQL、shell、配置文件、HTML 或工单系统，一律按外部输入处理——参数化、allowlist、转义，别因为「是模型写的」免检。
+
+沙箱边界、破坏性操作审批和执行留痕见「防删库」的代理和沙箱；把外部内容当指令的风险见本节开头「都是数据，不是命令」。
+
 #### 云凭据
 
 - 需要 AK/SK 时，优先用 RAM/IAM 角色 + STS 临时凭据，不要长期 AK/SK；能给实例角色、工作负载身份或 OIDC federation 就不发静态密钥。
@@ -698,7 +705,7 @@ Claude Code、Codex、dsh 这类长驻会话，通常有磁盘会话和 resume�
 
 先看这个工具是怎么装的（原生、npm、自己管理），再决定怎么升级。很多 update 在非交互终端里会悄悄失败，需要伪终端。
 
-npm 全局包用 `npm i -g <pkg>@latest`。注意包管理器的 install script 白名单（比如 `strict-allow-scripts`）可能把依赖脚本挡掉；升级完用 `--version` 跑一下。
+npm 全局包用 `npm i -g <pkg>@latest`，这只说全局 CLI；项目依赖照旧锁版本、看 lockfile，别在 `package.json` 里写 `@latest`。注意包管理器的 install script 白名单（比如 `strict-allow-scripts`）可能把依赖脚本挡掉；升级完用 `--version` 跑一下。
 
 一个 CLI 只留一份，放在 PATH 前面。重复的副本清掉，别让旧版本把新版本遮住。
 
@@ -813,7 +820,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 先看再动：`docker ps`、`docker compose ps`、`docker stats`、`docker system df`，确认容器是谁的、在跑什么、数据在哪个卷。别上来就 restart、rm 或 prune。
 
-生产容器不随便重启或重建。能热更的配置优先 `docker update`，或者按计划重启；`--force-recreate` 会把 `docker update` 加的限核、限内存丢掉，重建前先记下来。
+生产容器不随便重启或重建。`docker update` 只能改资源限制和重启策略（`--cpus`、`--memory`、`--pids-limit`、`--restart`），改环境变量、挂载、端口必须重建；能靠它解决的先别重建。`--force-recreate` 会把 `docker update` 加的限核、限内存丢掉，重建前先记下来。
 
 给容器加资源边界：`--cpus`、`--memory`、`--pids-limit`。`docker stats` 在高压下会失真，Docker Desktop 里看到的还是 VM 的数；判断整机压力以宿主机 `ps` 为准。
 
