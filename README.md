@@ -4,13 +4,13 @@
 
 [![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
 [![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
-[![Status](https://img.shields.io/badge/status-v1.1.2-2ea44f)](AGENTS.md)
+[![Status](https://img.shields.io/badge/status-v1.1.3-2ea44f)](AGENTS.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 ![AI Agent Playbook：和 AI agent 一起干活的工程协作手册](assets/social-preview.png)
 
 > [!NOTE]
-> 当前版本：v1.1.2 · 2026-12-04。正文共 31 节，约 1030 行。
+> 当前版本：v1.1.3 · 2026-12-04。正文共 31 节，约 1030 行。
 >
 > **给谁看**：用 Claude Code、Codex、dsh-tui、Orca 写代码的人，以及要给团队定 AI 底线的人。不适合谁见[文末](#不适合谁)。
 >
@@ -111,7 +111,11 @@ cp AGENTS.md "$DEST"
 
 #### 推广
 
-> 推广链接（含返佣：`aff` 参数会随点击发给服务商）：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`；「缓存命中率 99.97%+」是服务商自述，作者未实测。
+> 推广链接（含返佣：`aff` 参数会随点击发给服务商）：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`。「缓存命中率 99.97%+」不是服务商宣传口径，是作者自己账号的实测值：2026-12-03 的 `deepseek-v4.1-flash` 请求，逐次缓存命中率在 99%–100%，多数是 100%。
+
+![StraitAPI 用量面板：2026-12-03 的 deepseek-v4.1-flash 请求逐次缓存命中 99%–100%](assets/straitapi-usage-cache.jpg)
+
+*图：StraitAPI 用量面板，作者自己账号 2026-12-03 的记录；每行右侧「缓存↓」是该次请求的命中量与本行 Token 之比。*
 
 ### Skill
 
