@@ -4,11 +4,11 @@
 
 [![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
 [![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
-[![Status](https://img.shields.io/badge/status-v1.1--dev-yellowgreen)](AGENTS.md)
+[![Status](https://img.shields.io/badge/status-v1.1-2ea44f)](AGENTS.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 > [!NOTE]
-> 当前版本：v1.1 预发布（最后发布的是 v1.0；合并并打 tag 后 v1.1 才生效）。正文共 31 节，约 1030 行。
+> 当前版本：v1.1 · 2026-12-04。正文共 31 节，约 1030 行。
 >
 > 这是通用基线，不是一次性全上的流程。小项目先保命，流程按团队、风险、用户量逐步加。
 
