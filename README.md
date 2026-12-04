@@ -7,6 +7,8 @@
 [![Status](https://img.shields.io/badge/status-v1.1.1-2ea44f)](AGENTS.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
+![AI Agent Playbook：和 AI agent 一起干活的工程协作手册](assets/social-preview.png)
+
 > [!NOTE]
 > 当前版本：v1.1.1 · 2026-12-04。正文共 31 节，约 1030 行。
 >
