@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 > [!NOTE]
-> 当前版本：v1.1（尚未发版，合并并打 tag 后生效）。正文共 31 节，约 1030 行。
+> 当前版本：v1.1 预发布（最后发布的是 v1.0；合并并打 tag 后 v1.1 才生效）。正文共 31 节，约 1030 行。
 >
 > 这是通用基线，不是一次性全上的流程。小项目先保命，流程按团队、风险、用户量逐步加。
 
@@ -74,9 +74,11 @@ flowchart LR
 
 ```bash
 DEST=/path/to/your-project/AGENTS.md
-if [ -e "$DEST" ]; then
-  BAK="$DEST.bak-$(date +%Y%m%d-%H%M%S)"
-  [ -f "$DEST" ] && cp "$DEST" "$BAK" && echo "已备份为 $BAK"
+if [ -e "$DEST" ] || [ -L "$DEST" ]; then
+  if [ -f "$DEST" ] && [ ! -L "$DEST" ]; then
+    BAK="$DEST.bak-$(date +%Y%m%d-%H%M%S)-$$"
+    cp -- "$DEST" "$BAK" && echo "已备份为 $BAK"
+  fi
   echo "$DEST 已存在，不会整份覆盖。对照它挑要采用的条目。"
   exit 1
 fi
