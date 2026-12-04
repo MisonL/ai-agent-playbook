@@ -217,7 +217,7 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 
 - agent 跑在容器/VM 里，不挂 home、不挂 Docker socket、文件系统只读、网络受限，只给工作区。
 - 不开 auto-approve/YOLO；破坏性操作必须人工确认资源名。
-- 权限默认只开到满足任务的最低一级（只读 / 可写工作区 / 可改版本控制 / 可动生产与外部系统），提级由人按次批；提级不豁免上面两条的全部边界，改变的只是谁来批。默认拒绝的命令仍按「默认拒绝的命令」由人确认资源名后放行。
+- 权限默认只开到满足任务的最低一级（只读 / 可写工作区 / 可改版本控制 / 可动生产与外部系统），提级由人按次批；提级不豁免上面两条的全部边界，改变的只是谁来批。默认拒绝的命令仍按「默认拒绝的命令」由人确认资源名后放行——人确认的是这条命令和它的目标资源，「执行前的硬检查」里禁用的 `--force`、`--yes`、`--auto-approve` 一类参数不在放行范围内；非用不可要单独征得明确同意，并说清为什么。
 - 记录命令、解析后的目标、输出；别让 agent 删日志或 transcript。
 - 出事后先停代理、保全现场，再恢复；不要让它继续“修”。
 
@@ -277,15 +277,15 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 
 ### 11. 设计稿评审
 
-设计稿不是“画完就直接开发”。先评审，把问题挖出来，再进开发。做法跟代码评审一样：多路独立看，问题分级，循环修，P0~P2 清零才往下走。
+设计稿不是“画完就直接开发”。先评审，把问题挖出来，再进开发。做法跟代码评审一样：独立看，问题分级，循环修。门槛也跟第 13 节「多代理评审和分级」一致——小项目或个人原型单路即可；多人协作、对外发布或高风险改动要多路，P0~P2 清零才往下走。
 
 #### 谁来看
 
-至少两路：
+要上多路时至少两路：
 
 - 多个只读 subagent，各看一面：用户流程、信息层级、视觉一致性、可访问性、响应式、边界状态。
 - 再用 Orca `orca orchestration worker-start` 起多个 worker（默认 Codex），重点看可实现性、数据/API 是否支持、性能、平台限制、异常和空状态。
-- 复杂设计可以再加产品、前端或真实用户，但至少要有上面两路。
+- 复杂设计可以再加产品、前端或真实用户；上多路时至少要有上面两路。
 
 每个评审者独立出报告，别互相抄结论。报告写清楚：问题在哪、影响什么、怎么改、什么级别。
 
@@ -490,7 +490,7 @@ GitHub 用 `gh`（`gh pr view/checks/diff/review`），GitLab 用 `glab` 或 API
 
 #### 版本号
 
-用 SemVer：`MAJOR.MINOR.PATCH`。不兼容的改动升 MAJOR，加功能升 MINOR，修 bug 升 PATCH。0.x 阶段 API 可以变，但要在 changelog 里说清楚。预发布用 `1.2.3-beta.1`，npm 发到 `next` 或 `beta`，别直接盖 `latest`。
+用 SemVer：`MAJOR.MINOR.PATCH`。不兼容的改动升 MAJOR，加功能升 MINOR，修 bug 升 PATCH。PATCH 为 0 时可以写成 `vMAJOR.MINOR`（`v1.1` 等同 `v1.1.0`），但同一仓库里要么一直省略、要么一直不省略，别两种混用。0.x 阶段 API 可以变，但要在 changelog 里说清楚。预发布用 `1.2.3-beta.1`，npm 发到 `next` 或 `beta`，别直接盖 `latest`。
 
 版本号在所有地方保持一致：`package.json`、lockfile、tag、changelog、文档。打 tag 用 annotated tag（`git tag -a v1.2.3 -m "v1.2.3"`），别移动或删除已经发布的 tag。
 
@@ -662,7 +662,7 @@ subagent/worker 可能因为 API 渠道（额度、限流、5xx、超时、网�
 
 ### 19. 长任务和机器资源
 
-开发机不是构建农场。全量构建和测试优先丢到远程机器或容器；非得在本机跑，先看内存和 swap，限制并发（`go build -p`、`make -j`、`cargo -j`），一次只跑一个重活。
+开发机不是构建农场。全量构建和测试优先丢到远程机器或容器；非得在本机跑，先看内存和 swap，限制并发（`go build -p 4`、`make -j4`、`cargo build -j 4`，都要带数值——`make -j` 不带 N 是无限并发，正好会把机器拉满），一次只跑一个重活。
 
 长命令要有总预算、单步超时和阶段日志。超时就记 deferred，保留进度，别无限等。
 
@@ -877,7 +877,12 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 ### 26. 浏览器默认用 ego-browser
 
-默认用 ego lite 的 `ego-browser`：页面操作、表单、截图、抓取、Web 性能审计、需要登录态的站点，都走它。
+默认用 ego lite 的 `ego-browser`：页面操作、表单、截图、Web 性能审计、需要登录态的交互，都走它。
+
+两处边界先说清楚，免得跟别的节打架：
+
+- 在 Orca 里，Orca 的嵌入式浏览器优先（见第 25 节），`ego-browser` 是它不可用时的替代；其他环境反过来。
+- 这里的「抓取」指单个或少量页面。批量抓取、爬整站、结构化抽取按第 27 节走 `firecrawl`，别用浏览器一页页翻。
 
 每次 `ego-browser nodejs` 都是新进程：任务空间、标签页、Page 标签会留着，JS 变量不会。
 
@@ -901,14 +906,15 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 ### 27. 联网搜索
 
-联网优先用 CLI，别用 Claude Code 自带的 `WebSearch`；`WebFetch` 只用来读已知 URL，不能当搜索引擎。其他 harness 如果自带网页搜索，也优先用下面的 CLI。
+联网优先用 CLI；这套 CLI 可用时别用 Claude Code 自带的 `WebSearch`。`WebFetch` 只用来读已知 URL，不能当搜索引擎。其他 harness 如果自带网页搜索，也优先用下面的 CLI。
 
 - 日常搜索、新闻、时效性查询：先用 `keenable search`。它支持按站点、时间、排除域名过滤，也能 `keenable fetch` 读单页；轻量、快，默认首选。
 - 深度研究、多源综合、实体/列表发现：用 `tvly`（Tavily）。`tvly research` 适合做研究报告，`tvly search` 适合多角度检索，`tvly entity`/`tvly list` 适合找人或公司清单。
-- 抓网页、爬整站、批量抽取、JS 重页面、需要点击/登录：用 `firecrawl`。`scrape` 抓单页，`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`extract` 做结构化抽取。
+- 批量抓网页、爬整站、批量抽取、JS 重页面：用 `firecrawl`。`scrape` 抓单页，`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`extract` 做结构化抽取。需要登录的批量抓取用 `firecrawl interact`；单页的登录态操作仍按第 26 节走 `ego-browser`。
 - 已知确切 URL：可以用 Claude Code 的 `WebFetch`，或者 `keenable fetch`；但要遵守 robots、登录态和隐私边界。
 - 监控网页变化：`keenable monitors` 或 `tvly`/`firecrawl` 的 monitor 能力，按需选。
-- 一个工具失败或限流，就换另一个 CLI；不要回退到自带 `WebSearch`，也不要用 `WebFetch` 假装搜索。
+- 一个工具失败或限流，就换另一个 CLI；这套 CLI 可用时不要回退到自带 `WebSearch`，也不要用 `WebFetch` 假装搜索。
+- 环境里确实没有这套 CLI，才用当前 harness 自带的搜索，并说明结果来自哪个工具；别为了一个任务临时装一套检索栈。
 - 引用外部结论必须带 URL；区分“搜到的”“推断的”“没查到的”。API key 从环境变量读，别写进命令、日志或仓库。
 
 ### 28. Skills、MCP 和子代理
@@ -943,7 +949,7 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 
 遇到“文件没了、服务说 socket 不存在、但进程还在”，先看 `/proc/self/mountinfo` 有没有叠挂的 tmpfs。这是被盖住了，不是被删了；别怪安全软件，也别直接重启机器。
 
-恢复时先备份，再按目录一个个 `umount`（busy 就用 `umount -l`）。遮盖期间挂掉的系统服务不一定自己起来，要手动启动。
+恢复时先备份，再按目录一个个 `umount`（busy 就用 `umount -l`）。动手前先确认三件事：这个挂载确实属于当前这个沙箱或命名空间、没有别的进程或服务正在依赖它、卸掉之后你知道怎么装回去；共享主机上还要先拿到授权。遮盖期间挂掉的系统服务不一定自己起来，要手动启动。
 
 共享主机上没授权别 `pkill`、`reboot`、重置网卡、重启公共服务。会话结束前，把自己产生的临时脚本和残留进程清掉。
 
@@ -972,7 +978,7 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 | 常驻会话 | 开几十个，内存只涨不降 | 关闲置；别 resume 超大 transcript |
 | 看资源 | 容器监控高压不准，RSS 重复算共享页 | 以宿主机进程视图为准，结合内存和 swap |
 | 监控工具 | 同时开好几个 | 只开一个，看完就关 |
-| 浏览器 | 临时引入 Playwright 或另起浏览器 | 默认 `ego-browser`，先跑 `ego-browser nodejs` |
+| 浏览器 | 临时引入 Playwright 或另起浏览器 | Orca 里用嵌入式浏览器；其他环境默认 `ego-browser`（先跑 `ego-browser nodejs`）；批量抓取走 `firecrawl` |
 | 目录搬家 | 配置目录改软链后相对软链断 | 用绝对路径；迁移后复扫软链 |
 | 后台任务 | 写完就停，不报完成 | 任务说明里要求明确完成/失败信号（Orca worker 发 `worker_done`） |
 | Agent 中断 | API 额度/限流/网络断了，直接当失败或当通过 | 读断点；能续就续；停了带摘要重开；中断不算评审通过 |
@@ -1008,8 +1014,8 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 | 主分支开发 | 直接在 main/develop 改或 force-push | 所有改动走功能分支，主分支只接受 PR/MR |
 | Issue 质量 | 重复、没复现步骤、贴敏感数据 | 先搜重，按模板写复现和环境，脱敏 |
 | Review 质量 | 只看 diff、只说“这里不对”、走过场点通过 | 先读描述和 issue，指到行，分清必须改和建议改 |
-| 评审门槛 | 开发完直接提 PR、问题不分级、P0/P1 没清就合并 | 多代理评审，按 P0-P3 分级，P0~P2 清零再提 PR |
-| 设计稿评审 | 只看好不好看，没查状态、可访问性、可实现性 | 多代理评审，按 P0-P3 分级，P0~P2 清零再开发 |
+| 评审门槛 | 开发完直接提 PR、问题不分级、P0/P1 没清就合并 | 按第 13 节：小项目单路 + 核心自测；多人协作/对外发布/高风险改动要多路，P0-P3 分级，P0~P2 清零再提 PR |
+| 设计稿评审 | 只看好不好看，没查状态、可访问性、可实现性 | 门槛同第 13 节，P0~P2 清零再开发 |
 | CI 失败 | 反复重跑、跳过测试、绕 hook | 读日志复现根因，修好再推 |
 | 回显输入 | 为了确认把用户原文/参数贴回，泄露 token | 绝不回显原文；截断不是脱敏 |
 | Web 安全 | 直接 innerHTML、CORS `*` 带 credentials、token 放 localStorage | 输出转义；CSRF/CORS 白名单；HttpOnly/Secure/SameSite；输入/上传/SSRF 校验 |
