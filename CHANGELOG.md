@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Fixed
+- `examples/claude-code-deny.json` 补齐第 8 节点名、但清单里没有的命令形态规则 11 条：`prisma db push --force-reset`（含 `npx`）、`drizzle-kit push --force`、`rails db:drop`（含 `bin/rails`）、`manage.py flush`（含 `python` 前缀与 `django-admin`）、`mongosh`/`mongo` 的 `dropDatabase`。此前 §8 列了它们，JSON 却没配，按 JSON 装的人以为都挡住了。
+- 正文开头的「八万八千字节」改成「八万多字节」：正文已经涨到 89 KB，写死数字会一直过期。
+
+
 ## [v1.2.5] - 2026-12-06
 
 > PR：[#20](https://github.com/MisonL/ai-agent-playbook/pull/20)

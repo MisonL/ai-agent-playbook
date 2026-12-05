@@ -42,7 +42,17 @@
       "PowerShell(Remove-Item -r*)",
       "Bash(git clean -xdf*)",
       "Bash(git clean -fd*)",
-      "Bash(xargs * rm -rf*)"
+      "Bash(xargs * rm -rf*)",
+      "Bash(prisma db push --force-reset*)",
+      "Bash(npx prisma db push --force-reset*)",
+      "Bash(drizzle-kit push --force*)",
+      "Bash(rails db:drop*)",
+      "Bash(manage.py flush*)",
+      "Bash(python manage.py flush*)",
+      "Bash(django-admin flush*)",
+      "Bash(mongosh *dropDatabase*)",
+      "Bash(mongo *dropDatabase*)",
+      "Bash(bin/rails db:drop*)"
     ]
   }
 }
