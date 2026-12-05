@@ -11,6 +11,7 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 - 先读「总则与做事方式」，再按任务查，不用从头背。
 - 规则是菜单，不是一次性全上的流程；小项目先保命，流程按风险逐步加。
 - 项目特有的流程、设计、机制放项目 AGENTS.md 或项目级 skill，不往全局堆。
+- 这份文件是整份注入的（1000 多行、四万字符，按中文为主粗算也在几万 token 量级），读不读都占上下文，里面还有一半是条件性内容。想省，就按部分拆开：第一、二部分（总则、安全与数据）当基线常开，第五、六部分（工具与环境、运行与收尾）按平台和使用场景用 import 选装。别为了省 token 把安全那部分拆掉，也别拆得更碎——规则之间要互相指得到。
 
 **阅读路径**
 
@@ -145,6 +146,8 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 
 查端口和 HTTP 记得带超时：macOS/Linux 用 `nc -w`，Windows 用 `Test-NetConnection`；`curl --connect-timeout`、`--max-time` 两边都能用。别把没超时的 `lsof` 或 `Get-NetTCPConnection` 塞进 hook 或高频路径。
 
+验证命令别直接接 `| tail`、`| head`、`| grep` 看结果——你拿到的是管道**末端**命令的退出码，被测命令失败了它照样返回 0。要么 `set -o pipefail`，要么先把输出写进日志、单独取 `$?`，再去 tail 那个日志；PowerShell 看 `$LASTEXITCODE`。报「通过」之前，先确认那个 0 来自被测命令本身。
+
 ---
 
 ## 第二部分 · 安全与数据
@@ -214,6 +217,8 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 - 开 PITR、软删除、快照；定期做恢复演练。
 
 #### 代理和沙箱
+
+这一段是写给**搭沙箱、批权限的人**（运维、平台）的部署约束，不是 agent 读到自己该执行的动作。agent 只需要知道一件事：这些边界由人和工具守住，别指望靠提示词说服自己。
 
 - agent 跑在容器/VM 里，不挂 home、不挂 Docker socket、文件系统只读、网络受限，只给工作区。
 - 不开 auto-approve/YOLO；破坏性操作必须人工确认资源名。
@@ -375,7 +380,11 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 
 提交前 `git status` 和 `git diff` 自己看一遍，只 add 想提交的文件。密钥、`.env`、本地配置、生成物、大二进制、IDE 文件，别提交。
 
-提交邮箱用 GitHub noreply（`<id>+<username>@users.noreply.github.com`）；GitHub 设置里开“Keep my email addresses private”和“Block command line pushes that expose my email”；`git config user.email` 用它，别把真实邮箱写进 commit、README、package.json。
+提交邮箱用 GitHub noreply（`<id>+<username>@users.noreply.github.com`）；GitHub 设置里开“Keep my email addresses private”和“Block command line pushes that expose my email”；`git config user.email` 用它，别把真实邮箱写进 commit、README、package.json。上面说的是一次性的长期配置，不是临时手段。
+
+别用 `git config user.name`/`user.email` 临时换身份：在 linked worktree 里它写的是**共享**的 `.git/config`，一次「临时」改动会污染这个仓库之后的每一个提交。`--worktree` 又要求先开 `extensions.worktreeConfig`，没开就静默写回共享配置，所以这条路几乎没有安全用法。临时换身份用 `GIT_AUTHOR_*`/`GIT_COMMITTER_*` 环境变量，或者 `git -c user.email=... <命令>`，只作用于那一条命令。脚本如果非写配置不可，跑前跑后各读一次生效身份做对比，变了就报错退出。
+
+同一个文件里混着两个主题时，`git add <文件>` 会把两件事一起带进这次提交。首选 `git add -p` 挑块；挑不干净就先把无关那块挪到临时副本、提交完再放回。实在拆不开，才在提交信息里点名「本提交顺带包含 X，主题见 Y」——那是最后手段，不是首选。
 
 别重写共享历史，别对受保护分支 force-push。只在自己的功能分支上用 `--force-with-lease`。已经推上去的提交要撤，用 `revert`，别用 `reset`。
 
@@ -482,7 +491,7 @@ CI 密钥只放受保护变量。来自 fork 的 PR/MR，别在不信任的代�
 
 #### 平台命令
 
-GitHub 用 `gh`（`gh pr view/checks/diff/review`），GitLab 用 `glab` 或 API。先确认 `git remote -v` 和正式仓库是哪个，别推错 remote。
+GitHub 用 `gh`（`gh pr view/checks/diff/review`），GitLab 用 `glab` 或 API。先确认 `git remote -v` 和正式仓库是哪个，别推错 remote。SSH 还是 HTTPS、多账号怎么分、443 端口怎么走，见第 23 节。
 
 ### 14. 发布、版本和包
 
@@ -589,10 +598,10 @@ monorepo 先定版本策略：统一版本还是各包独立；用 changesets �
 
 README 是项目的落地页，不是说明书。别人 10 秒内要能看懂：是什么、给谁、怎么跑、长什么样。
 
-- 首屏只放四样：项目名、一句话价值、4 到 6 个徽章、一张真实截图或 GIF。别一上来堆目录。
+- 首屏只放四样：项目名、一句话价值、4 到 6 个徽章、一张真实截图或 GIF。别一上来堆目录。纯文档、库这类没有界面的项目，用示意图或一段真实输出代替截图，别为了凑格式编一张假的界面图。
 - 徽章用 build、version、license、coverage 就够，统一风格并链接到对应页面；不要徽章墙。
 - 用 GitHub 原生能力：`> [!NOTE]` / `> [!TIP]` / `> [!WARNING]` 做提示块，`mermaid` 画架构，`<details>` 收长内容，表格放配置和功能对比。
-- 快速开始必须能复制粘贴：一条安装、一条运行、一行期望输出；前置依赖单独列。
+- 快速开始必须能复制粘贴：一条安装、一条运行、一行期望输出；前置依赖单独列。没有「运行」这一步的项目（纯文档、库、配置集），写成「一条命令 + 它会输出什么」，别编一个不存在的运行步骤。
 - 截图用当前版本的真实界面，配 alt；暗色/亮色可各放一张；GIF 控制在 5MB 内，只录关键 5–10 秒。
 - 中文排版：中英文之间加空格，术语统一，段落短；主 README 控制在 200 行内，长文档放 `docs/`。
 - 仓库 About 写描述、Topics、主页；Settings 里设 1280×640 的 Social preview。
@@ -787,6 +796,15 @@ Windows 最容易出两类问题：中文编码和 CRLF。统一原则是：源�
 
 经常连的机器，建议配好免密登录，别每次都敲密码。用 `ssh-keygen -t ed25519` 生成密钥（私钥加 passphrase），`ssh-copy-id dev` 把公钥送过去，再在 `~/.ssh/config` 里写别名、`IdentityFile` 和 `IdentitiesOnly yes`。配完用 `ssh dev true` 验证；Windows 自带 OpenSSH 没有 `ssh-copy-id`，Git Bash 通常有，没有就用 PowerShell 把公钥追加到远程 `~/.ssh/authorized_keys`。
 
+**Git 走 SSH 的认证**（push 到 GitHub/GitLab 用的就是这套）：
+
+- 一台机器只用一种：SSH 走密钥，HTTPS 走 PAT 或 credential helper。别把 token 写进 remote URL——`https://user:token@host/repo` 会留在 `.git/config` 里，也会进 shell 历史。
+- 22 端口不通时走 443：`Host github.com` 下面写 `HostName ssh.github.com`、`Port 443`、`User git`。配完 `ssh -T git@github.com` 应该回 `Hi <user>! You've successfully authenticated`。
+- 同一台机器多个账号：一个账号一个 Host 别名（`Host github-work`、`HostName github.com`、`User git`、`IdentityFile ~/.ssh/id_work`、`IdentitiesOnly yes`），remote 写 `git@github-work:org/repo.git`。只改单个仓库用 `git config core.sshCommand "ssh -i ~/.ssh/id_work"`，别动全局配置。
+- macOS 让 agent 记住 passphrase：`ssh-add --apple-use-keychain ~/.ssh/id_ed25519`，并在 `~/.ssh/config` 里写 `AddKeysToAgent yes` 和 `UseKeychain yes`。Linux 只写 `AddKeysToAgent yes`，钥匙留给 ssh-agent 自己的生命周期管。
+- 认证失败先看握手，不要只看 `git push` 的报错：`ssh -vT git@github.com`。临时换 key 用 `GIT_SSH_COMMAND="ssh -i /path/key" git push`，别为一次排查改配置。
+- 内网 GitLab 只能经跳板机时，在该 Host 下写 `ProxyJump bastion`，git 会跟着走；别为此把 22 端口映射到公网。
+
 Windows 上先装 OpenSSH 客户端：设置 → 应用 → 可选功能 → 添加功能 → OpenSSH 客户端，或者管理员 PowerShell 跑 `Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0`；装完 `ssh -V` 确认。经常用 SSH 的话，建议把默认终端设成 Git Bash（Windows Terminal 的启动默认配置，或 VS Code 的 `terminal.integrated.defaultProfile.windows` 设为 `Git Bash`），这样 `ssh`、`ssh-keygen`、`ssh-copy-id`、`grep`、`find`、`chmod` 和 `~/.ssh/config` 的用法跟 Linux 一致，少踩 PowerShell 引号和路径的坑。Git Bash 和 Windows 自带 OpenSSH 的 `ssh-agent` 不是同一套，选一个用，别两边混着加钥匙；`~/.ssh` 实际是 `%USERPROFILE%\.ssh`。
 
 sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生产或共享机器上开。要开就只给需要的命令，用 `sudo visudo -f /etc/sudoers.d/<user>` 写规则，别直接改 `/etc/sudoers`；例如只允许重启某个服务：`<user> ALL=(ALL) NOPASSWD: /usr/bin/systemctl restart myapp`。真要用 `NOPASSWD: ALL`，前提是这台机器只给你用、SSH 只允许密钥登录、禁 root 登录、有防火墙。
@@ -926,6 +944,10 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 需要 OAuth/MCP 登录时，别在非交互会话里硬跑；起一个可见终端完成登录，再回来用。当前会话的工具列表启动时固定，后连的 MCP 工具可以用 `claude -p --strict-mcp-config --mcp-config ~/.claude.json` 子进程代调。
 
 子代理默认只做独立的只读探索、检索和核验，不改文件、环境、进程、网络服务或版本控制状态。主代理负责取舍、编辑和最终验证，出处和没覆盖到的地方要留着。
+
+子代理和 worker 报告里的「文件:行号」、引号原文、哈希、「共 N 条」这类可核查的引用，**默认当未验证**：采信或转述之前自己 grep/read 一遍原文。核不实就直说「引用不存在」，别降级保留。级别也是它估的，转述时写清「原判 P1，复核降 P2」。
+
+给评审者写 brief 时只写当前状态和判据，别写你自己对它的定性、也别复述历史争议——那些会被回声成被审对象的结论，看起来就像它替你确认了一遍。
 
 ---
 

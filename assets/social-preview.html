@@ -22,6 +22,9 @@
   刻意不在图上写版本号：版本已经有 README 徽章、README 说明、CHANGELOG
   三处；图只能手工改，多一处版本号就多一处必然过期的地方。
 
+  页脚右侧写仓库地址：这张图会脱离仓库出现在社交卡片和转发里，得让人不用
+  回头找就知道去哪。左侧留元信息（节数、许可），右侧是地址，两端对齐。
+
   页脚分隔符是中文排版里的间隔号，属于版面设计的一部分，不是正文标点。
 -->
 <style>
@@ -111,6 +114,10 @@
 
   .footer {
     margin-top: auto;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 40px;
     font-size: 21px;
     letter-spacing: 0.06em;
     color: var(--ink-muted);
@@ -119,6 +126,14 @@
   .footer .dot {
     margin: 0 0.5em;
     color: #c9c5bd;
+  }
+
+  /* 地址是这张图唯一要读者去做的事，给它比左侧元信息高一档的墨色，
+     但不上珊瑚色——珊瑚留给左上那道短线，一页只留一个记忆点。 */
+  .footer .url {
+    font-size: 20px;
+    letter-spacing: 0.012em;
+    color: var(--ink-soft);
   }
 </style>
 </head>
@@ -137,7 +152,8 @@
     </p>
 
     <div class="footer">
-      31 节<span class="dot">·</span>MIT
+      <span>31 节<span class="dot">·</span>MIT</span>
+      <span class="url">https://github.com/MisonL/ai-agent-playbook</span>
     </div>
   </div>
 </body>

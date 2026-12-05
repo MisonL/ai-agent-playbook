@@ -4,19 +4,22 @@
 
 [![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
 [![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
-[![Status](https://img.shields.io/badge/status-v1.1.3-2ea44f)](AGENTS.md)
+[![Status](https://img.shields.io/badge/status-v1.2.0-2ea44f)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 ![AI Agent Playbook：和 AI agent 一起干活的工程协作手册](assets/social-preview.png)
 
 > [!NOTE]
-> 当前版本：v1.1.3 · 2026-12-04。正文共 31 节，约 1030 行。
+> 当前版本：v1.2.0 · 2026-12-05。正文共 31 节，约 1050 行。
 >
 > **给谁看**：用 Claude Code、Codex、dsh-tui、Orca 写代码的人，以及要给团队定 AI 底线的人。不适合谁见[文末](#不适合谁)。
 >
+> **第一步**：不用读完。先走一遍 [30 分钟落地清单](docs/quickstart.md)，走通了再按节查。
+>
 > 这是通用基线，不是一次性全上的流程。小项目先保命，流程按团队、风险、用户量逐步加。
 
-## 目录
+<details>
+<summary>目录</summary>
 
 - [为什么有这份东西](#为什么有这份东西)
 - [里面有什么](#里面有什么)
@@ -33,6 +36,8 @@
 - [参与](#参与)
 - [License](#license)
 
+</details>
+
 > 直接分享某一节：在页面地址后加锚点，例如 `https://github.com/MisonL/ai-agent-playbook#开发范式`。
 
 ## 为什么有这份东西
@@ -44,7 +49,7 @@ AI agent 很快，但缺判断。真正的事故往往不是“不会写代码�
 - 把生产凭据带到了开发机；
 - 清理时把 `$HOME` 当成了临时目录。
 
-这份手册把这些教训写成可执行的规则，覆盖从动手到上线、从代码到文档、从本机到三端 H5。
+这份手册把这些教训写成能直接照做的动作和检查点，覆盖从动手到上线、从代码到文档、从本机到三端 H5。它故意不配套脚本：门禁和守卫按项目自己建，手册只负责说清什么算过、什么算红（正文第 17 节）。
 
 ## 里面有什么
 
@@ -72,7 +77,7 @@ flowchart LR
 
 | 场景 | 做法 |
 | --- | --- |
-| 全局使用 | 放到 `~/.agents/AGENTS.md`，让 Claude Code / Codex / dsh 引用；已有自己的全局指令时，挑要采用的条目合并进去，别整份替换 |
+| 全局使用 | 放到 `~/.agents/AGENTS.md`，再在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`——Claude Code 默认只读 `CLAUDE.md`，不写这行不生效；Codex、dsh 用软链。已有自己的全局指令时，挑要采用的条目合并进去，别整份替换 |
 | 单项目使用 | 项目里已有 `AGENTS.md` 就先备份对照着合并，别直接盖 |
 | 团队使用 | 先对齐，再补项目特例；项目流程放项目 `AGENTS.md` 或项目级 skill |
 
@@ -111,7 +116,7 @@ cp AGENTS.md "$DEST"
 
 #### 推广
 
-> 推广链接（含返佣：`aff` 参数会随点击发给服务商）：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`。「缓存命中率 99.97%+」不是服务商宣传口径，是作者自己账号的实测值：2026-12-03 的 `deepseek-v4.1-flash` 请求，逐次缓存命中率在 99%–100%，多数是 100%。
+> 推广链接：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`。「缓存命中率 99.97%+」不是服务商宣传口径，是作者自己账号的实测值：2026-12-03 的 `deepseek-v4.1-flash` 请求，逐次缓存命中率在 99%–100%，多数是 100%。
 
 ![StraitAPI 用量面板：2026-12-03 的 deepseek-v4.1-flash 请求逐次缓存命中 99%–100%](assets/straitapi-usage-cache.jpg)
 
@@ -164,7 +169,7 @@ cp AGENTS.md "$DEST"
 ## 适合谁
 
 - 用 Claude Code、Codex、dsh-tui、Orca 等工具写代码的人。
-- 需要给团队定一套 AI 开发底线的 tech lead。
+- 需要给团队起草 AI 开发底线的 tech lead——当素材和起点用，不是现成的治理流程：角色、例外流程、复核节奏、审计证据都得自己补。
 - 被 agent 的“我修好了”坑过的人。
 
 ## 不适合谁
@@ -175,7 +180,7 @@ cp AGENTS.md "$DEST"
 
 ## 设计参考
 
-视觉和交互参考 Claude 的暖白/珊瑚体系，以及 Linear、Vercel、Stripe、Raycast、Apple HIG 的排版和交互原则；只学原则，不抄皮。
+见正文[第 12 节「设计审美与体验」](AGENTS.md#12-设计审美与体验)：Claude 的暖白/珊瑚体系，加 Linear、Vercel、Stripe、Raycast、Apple HIG 的排版原则。只学原则，不抄皮。
 
 ## 参与
 
@@ -186,6 +191,7 @@ cp AGENTS.md "$DEST"
 - 提交用 GitHub noreply 邮箱，别暴露真实邮箱。
 - 发布与同步口径：本仓库是作者全局指令的**发布物**。改动先并入作者真源，再同步到这里并打 tag；外部 PR 经评审后由作者并入真源再发版，不会因为 PR 被合并就直接改变他本机 agent 的行为。
 - 版本号、tag 与 [CHANGELOG](CHANGELOG.md) 三处保持一致；删规则或改口径要在 CHANGELOG 单独写清影响谁、怎么迁移。
+- 版本号写法：本仓库从 `v1.1.1` 起一律三段式 `vMAJOR.MINOR.PATCH`。更早的 `v1.0`、`v1.1` 是两段式，已发布的 tag 不移动，也不拿它们当后来的写法范例。
 
 ## License
 
