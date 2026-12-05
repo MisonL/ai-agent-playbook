@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+## [v1.2.1] - 2026-12-05
+
+按项目标准跑的多路评审（CodeRabbit + 两路 Codex）修掉的问题。都在 v1.2.0 新增的内容里，是修正不是新增。
+
+### Fixed
+
+- 第 23 节：`ssh -T git@github.com` 成功时**退出码是 1**，回显还带「does not provide shell access」。原来只写「应该回…」，会让人拿 `$?` 判成失败。现在写明。
+- 第 23 节：`core.sshCommand` 和 `GIT_SSH_COMMAND` 两处 `ssh -i` 示例补上 `-o IdentitiesOnly=yes`。只给 `-i` 时 ssh-agent 里已有的其他身份仍会被尝试，多账号会选错。
+- 第 28 节：「核不实就直说引用不存在」把三件事混成一件。现在分开：核到了但不符、本地核不到（浅克隆/没拉分支）、确认不存在，核不到只能说「未能核实」。
+- 文件开头：「这份文件是整份注入的」只对全局安装成立。Codex 读项目级 `AGENTS.md` 有 `project_doc_max_bytes` 上限（默认 32 KiB），这份八万八千字节的正文会被截断，末尾规则等于没写。现在写明，并给出「项目级只放项目自己的约定」的做法。
+- `docs/quickstart.md`：「自测 → 提 PR → 评审」与第 13 节「提 PR 前 P0~P2 清零」冲突，改成评审在前、PR 后复审。
+- `docs/quickstart.md`：密钥自查只写 `git log -p`，那只覆盖已提交历史。补上扫当前工作区。
+- `docs/quickstart.md`：让读者写 `@~/.agents/AGENTS.md`，却没说先把文件放过去；Codex 的全局文件也写错了位置——是 `~/.codex/AGENTS.md`，不是 `~/.agents/`。两处都补上。
+- `docs/quickstart.md`：CI 三道闸写成无条件，与正文「按风险加」冲突，纯文档项目也没有 typecheck。改成「项目里有哪几样就设哪几样」。
+- `examples/claude-code-deny.json`：`git push --force` 原来只写 `Bash(git push --force:*)`，`--force` 放在 remote 后面的写法直接绕过。现在按开头、中间、结尾三种位置分别覆盖，并用带空格的写法避开 `--force-with-lease`（第 13 节允许）。
+- `examples/claude-code-deny.json`：把 `dd`、`chown -R`、`chmod -R 777`、`find -delete` 等列进「写不成前缀」是错的——`*` 匹配任意文本（含空格），这些都能配。改成真实可配，并把真正的空白（SQL 语句、绝对路径调用、脚本内部）写清楚。
+
 ## [v1.2.0] - 2026-12-05
 
 把三路独立评审的问题一次清零，并把手册从「只有正文」补成能直接上手的东西。**MINOR**：正文新增五类原来没有的约束，另加两个配套文件；采用本手册的人，agent 行为会跟着变。

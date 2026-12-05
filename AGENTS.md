@@ -11,7 +11,7 @@ Claude Code、Codex、dsh 这些工具都读这一份。项目自己的 AGENTS.m
 - 先读「总则与做事方式」，再按任务查，不用从头背。
 - 规则是菜单，不是一次性全上的流程；小项目先保命，流程按风险逐步加。
 - 项目特有的流程、设计、机制放项目 AGENTS.md 或项目级 skill，不往全局堆。
-- 这份文件是整份注入的（1000 多行、四万字符，按中文为主粗算也在几万 token 量级），读不读都占上下文，里面还有一半是条件性内容。想省，就按部分拆开：第一、二部分（总则、安全与数据）当基线常开，第五、六部分（工具与环境、运行与收尾）按平台和使用场景用 import 选装。别为了省 token 把安全那部分拆掉，也别拆得更碎——规则之间要互相指得到。
+- 装成全局指令时这份文件是整份注入的（1000 多行、八万八千字节，几万 token 量级），读不读都占上下文，里面还有一半是条件性内容。**装成项目级 `AGENTS.md` 不成立**：Codex 读项目级文件有 `project_doc_max_bytes` 上限，默认 32 KiB，这份正文会被截断，末尾的规则等于没写。所以项目级只放该项目自己的约定，全局这份另行 import 或软链。要省全局的上下文，就按部分拆开：第一、二部分（总则、安全与数据）当基线常开，第五、六部分（工具与环境、运行与收尾）按平台和使用场景用 import 选装。别为了省 token 把安全那部分拆掉，也别拆得更碎——规则之间要互相指得到。
 
 **阅读路径**
 
@@ -799,10 +799,10 @@ Windows 最容易出两类问题：中文编码和 CRLF。统一原则是：源�
 **Git 走 SSH 的认证**（push 到 GitHub/GitLab 用的就是这套）：
 
 - 一台机器只用一种：SSH 走密钥，HTTPS 走 PAT 或 credential helper。别把 token 写进 remote URL——`https://user:token@host/repo` 会留在 `.git/config` 里，也会进 shell 历史。
-- 22 端口不通时走 443：`Host github.com` 下面写 `HostName ssh.github.com`、`Port 443`、`User git`。配完 `ssh -T git@github.com` 应该回 `Hi <user>! You've successfully authenticated`。
-- 同一台机器多个账号：一个账号一个 Host 别名（`Host github-work`、`HostName github.com`、`User git`、`IdentityFile ~/.ssh/id_work`、`IdentitiesOnly yes`），remote 写 `git@github-work:org/repo.git`。只改单个仓库用 `git config core.sshCommand "ssh -i ~/.ssh/id_work"`，别动全局配置。
+- 22 端口不通时走 443：`Host github.com` 下面写 `HostName ssh.github.com`、`Port 443`、`User git`。配完用 `ssh -T git@github.com` 验证：回显 `Hi <user>! You've successfully authenticated, but GitHub does not provide shell access` 就是成功——**GitHub 这条命令的退出码是 1，不是 0**，别拿 `$?` 判成败。
+- 同一台机器多个账号：一个账号一个 Host 别名（`Host github-work`、`HostName github.com`、`User git`、`IdentityFile ~/.ssh/id_work`、`IdentitiesOnly yes`），remote 写 `git@github-work:org/repo.git`。只改单个仓库用 `git config core.sshCommand "ssh -i ~/.ssh/id_work -o IdentitiesOnly=yes"`，别动全局配置——只给 `-i` 的话，ssh-agent 里已有的其他身份仍会被尝试，可能用错账号。
 - macOS 让 agent 记住 passphrase：`ssh-add --apple-use-keychain ~/.ssh/id_ed25519`，并在 `~/.ssh/config` 里写 `AddKeysToAgent yes` 和 `UseKeychain yes`。Linux 只写 `AddKeysToAgent yes`，钥匙留给 ssh-agent 自己的生命周期管。
-- 认证失败先看握手，不要只看 `git push` 的报错：`ssh -vT git@github.com`。临时换 key 用 `GIT_SSH_COMMAND="ssh -i /path/key" git push`，别为一次排查改配置。
+- 认证失败先看握手，不要只看 `git push` 的报错：`ssh -vT git@github.com`。临时换 key 用 `GIT_SSH_COMMAND="ssh -i /path/key -o IdentitiesOnly=yes" git push`，别为一次排查改配置。
 - 内网 GitLab 只能经跳板机时，在该 Host 下写 `ProxyJump bastion`，git 会跟着走；别为此把 22 端口映射到公网。
 
 Windows 上先装 OpenSSH 客户端：设置 → 应用 → 可选功能 → 添加功能 → OpenSSH 客户端，或者管理员 PowerShell 跑 `Add-WindowsCapability -Online -Name OpenSSH.Client~~~~0.0.1.0`；装完 `ssh -V` 确认。经常用 SSH 的话，建议把默认终端设成 Git Bash（Windows Terminal 的启动默认配置，或 VS Code 的 `terminal.integrated.defaultProfile.windows` 设为 `Git Bash`），这样 `ssh`、`ssh-keygen`、`ssh-copy-id`、`grep`、`find`、`chmod` 和 `~/.ssh/config` 的用法跟 Linux 一致，少踩 PowerShell 引号和路径的坑。Git Bash 和 Windows 自带 OpenSSH 的 `ssh-agent` 不是同一套，选一个用，别两边混着加钥匙；`~/.ssh` 实际是 `%USERPROFILE%\.ssh`。
@@ -945,7 +945,7 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 
 子代理默认只做独立的只读探索、检索和核验，不改文件、环境、进程、网络服务或版本控制状态。主代理负责取舍、编辑和最终验证，出处和没覆盖到的地方要留着。
 
-子代理和 worker 报告里的「文件:行号」、引号原文、哈希、「共 N 条」这类可核查的引用，**默认当未验证**：采信或转述之前自己 grep/read 一遍原文。核不实就直说「引用不存在」，别降级保留。级别也是它估的，转述时写清「原判 P1，复核降 P2」。
+子代理和 worker 报告里的「文件:行号」、引号原文、哈希、「共 N 条」这类可核查的引用，**默认当未验证**：采信或转述之前自己 grep/read 一遍原文。核的结论要分开说：**核到了但不符**、**本地核不到**（浅克隆、没拉这个分支、对象不在）、**确认不存在**是三件事，别都写成「引用不存在」——核不到只能说「未能核实」，不能替它下结论。级别也是它估的，转述时写清「原判 P1，复核降 P2」。
 
 给评审者写 brief 时只写当前状态和判据，别写你自己对它的定性、也别复述历史争议——那些会被回声成被审对象的结论，看起来就像它替你确认了一遍。
 
