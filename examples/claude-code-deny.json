@@ -1,0 +1,35 @@
+{
+  "_说明": [
+    "Claude Code 的默认拒绝清单起点，条目对应正文第 8 节「默认拒绝的命令」。",
+    "用法：把 permissions 合并进 ~/.claude/settings.json 或项目的 .claude/settings.json。",
+    "语法：Bash(前缀:*) 按命令前缀匹配，冒号后面的 * 表示「后面跟什么都算」。",
+    "覆盖不到的：find -delete、xargs rm -rf、rsync --delete、dd、mkfs、chmod -R 777、chown -R、",
+    "无 WHERE 的 DELETE/UPDATE、DROP/TRUNCATE、PowerShell Remove-Item 这些写不成命令前缀，",
+    "配不进这里，只能靠第 8 节的人工确认资源名那一层。",
+    "这只挡命令形状，挡不住脚本内部的破坏性操作——所以备份分离和人工门禁不能省。"
+  ],
+  "permissions": {
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(git clean -fdx:*)",
+      "Bash(git push --force:*)",
+      "Bash(git worktree remove --force:*)",
+      "Bash(docker compose down -v:*)",
+      "Bash(docker volume prune:*)",
+      "Bash(docker system prune:*)",
+      "Bash(docker rm -f:*)",
+      "Bash(terraform destroy:*)",
+      "Bash(terraform apply -destroy:*)",
+      "Bash(kubectl delete namespace:*)",
+      "Bash(kubectl delete pvc:*)",
+      "Bash(helm uninstall:*)",
+      "Bash(aws rds delete-db-instance:*)",
+      "Bash(aws s3 rb:*)",
+      "Bash(gcloud sql instances delete:*)",
+      "Bash(prisma migrate reset:*)",
+      "Bash(npx prisma migrate reset:*)",
+      "Bash(flyway clean:*)",
+      "Bash(redis-cli FLUSHALL:*)"
+    ]
+  }
+}
