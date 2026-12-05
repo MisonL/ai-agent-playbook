@@ -4,13 +4,13 @@
 
 [![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
 [![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
-[![Status](https://img.shields.io/badge/status-v1.2.2-2ea44f)](CHANGELOG.md)
+[![Status](https://img.shields.io/badge/status-v1.2.3-2ea44f)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 ![AI Agent Playbook：和 AI agent 一起干活的工程协作手册](assets/social-preview.png)
 
 > [!NOTE]
-> 当前版本：v1.2.2 · 2026-12-05。正文共 31 节，约 1050 行。
+> 当前版本：v1.2.3 · 2026-12-05。正文共 31 节，约 1050 行。
 >
 > **给谁看**：用 Claude Code、Codex、dsh-tui、Orca 写代码的人，以及要给团队定 AI 底线的人。不适合谁见[文末](#不适合谁)。
 >
