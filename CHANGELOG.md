@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Added
+- 正文第 14 行的工具加载说明补一条 Codex 的坑：`$CODEX_HOME`（默认 `~/.codex`）里若有非空的 `AGENTS.override.md`，Codex 只读它、完全不读 `AGENTS.md`，本文件会静默失效；空文件则回退（codex-cli 0.173.0 实测）。
+
 ### Fixed
 - `docs/quickstart.md` 的 Codex 安装说明（v1.2.4 复评后连修三处）：软链命令改为按 `${CODEX_HOME:-$HOME/.codex}` 取目录；目标已存在时写明两种实测结果——普通文件报 `File exists`（exit 1），目录则静默建出 `AGENTS.md/AGENTS.md` 废链接（exit 0）；补 `AGENTS.override.md` 非空时完全替代 `AGENTS.md`、空文件回退（codex-cli 0.173.0 实测，文案只覆盖全局目录）。
 - `docs/quickstart.md` 的 Claude Code 项目级说明（复评后连修四处）：默认 `claude-md-or-agents-md` 下，同目录或上层有 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` 时只读 CLAUDE 文件，用户级 `~/.claude/CLAUDE.md` 与托管策略不计入；自读 `AGENTS.md` 建议 v2.1.281+（2.1.277–2.1.280 的 Bedrock 或关遥测会话可能仍不读）；两者都读可设 `claude-md-and-agents-md`，或让 `CLAUDE.md` 自己 `@AGENTS.md` 导入。
