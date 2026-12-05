@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [v1.2.5] - 2026-12-06
+
 ### Added
 - 正文第 14 行的工具加载说明补一条 Codex 的坑：`$CODEX_HOME`（默认 `~/.codex`）里若有非空的 `AGENTS.override.md`，Codex 只读它、完全不读 `AGENTS.md`，本文件会静默失效；空文件则回退（codex-cli 0.173.0 实测）。
 
