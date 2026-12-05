@@ -4,15 +4,17 @@
 
 [![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
 [![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
-[![Status](https://img.shields.io/badge/status-v1.2.0-2ea44f)](AGENTS.md)
+[![Status](https://img.shields.io/badge/status-v1.3.0-2ea44f)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 ![AI Agent Playbook：和 AI agent 一起干活的工程协作手册](assets/social-preview.png)
 
 > [!NOTE]
-> 当前版本：v1.2.0 · 2026-12-05。正文共 31 节，约 1050 行。
+> 当前版本：v1.3.0 · 2026-12-05。正文共 31 节，约 1050 行。
 >
 > **给谁看**：用 Claude Code、Codex、dsh-tui、Orca 写代码的人，以及要给团队定 AI 底线的人。不适合谁见[文末](#不适合谁)。
+>
+> **第一步**：不用读完。先走一遍 [30 分钟落地清单](docs/quickstart.md)，走通了再按节查。
 >
 > 这是通用基线，不是一次性全上的流程。小项目先保命，流程按团队、风险、用户量逐步加。
 
@@ -75,7 +77,7 @@ flowchart LR
 
 | 场景 | 做法 |
 | --- | --- |
-| 全局使用 | 放到 `~/.agents/AGENTS.md`，让 Claude Code / Codex / dsh 引用；已有自己的全局指令时，挑要采用的条目合并进去，别整份替换 |
+| 全局使用 | 放到 `~/.agents/AGENTS.md`，再在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`——Claude Code 默认只读 `CLAUDE.md`，不写这行不生效；Codex、dsh 用软链。已有自己的全局指令时，挑要采用的条目合并进去，别整份替换 |
 | 单项目使用 | 项目里已有 `AGENTS.md` 就先备份对照着合并，别直接盖 |
 | 团队使用 | 先对齐，再补项目特例；项目流程放项目 `AGENTS.md` 或项目级 skill |
 
@@ -167,7 +169,7 @@ cp AGENTS.md "$DEST"
 ## 适合谁
 
 - 用 Claude Code、Codex、dsh-tui、Orca 等工具写代码的人。
-- 需要给团队定一套 AI 开发底线的 tech lead。
+- 需要给团队起草 AI 开发底线的 tech lead——当素材和起点用，不是现成的治理流程：角色、例外流程、复核节奏、审计证据都得自己补。
 - 被 agent 的“我修好了”坑过的人。
 
 ## 不适合谁
@@ -178,7 +180,7 @@ cp AGENTS.md "$DEST"
 
 ## 设计参考
 
-视觉和交互参考 Claude 的暖白/珊瑚体系，以及 Linear、Vercel、Stripe、Raycast、Apple HIG 的排版和交互原则；只学原则，不抄皮。
+见正文[第 12 节「设计审美与体验」](AGENTS.md#12-设计审美与体验)：Claude 的暖白/珊瑚体系，加 Linear、Vercel、Stripe、Raycast、Apple HIG 的排版原则。只学原则，不抄皮。
 
 ## 参与
 
