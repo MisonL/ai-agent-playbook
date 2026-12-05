@@ -1,0 +1,26 @@
+# Claude Code 的默认拒绝清单
+
+`claude-code-deny.json` 是正文第 8 节「默认拒绝的命令」在 Claude Code 里的起点。说明写在这里，不写在 JSON 里——`settings.json` 不认自定义顶层键，多一个 `_说明` 可能让整份配置被判为无效。**只把 `permissions` 这一段合并进去。**
+
+## 怎么用
+
+把 `claude-code-deny.json` 里的 `permissions` 合并进 `~/.claude/settings.json`（全局）或项目里的 `.claude/settings.json`。已经有 `permissions` 的，把 `deny` 数组并进去，别整个覆盖。
+
+## 规则怎么匹配
+
+`Bash(规则)` 里的 `*` 匹配任意文本，**包括空格**，所以一个规则能覆盖一族命令；不带 `*` 就是精确匹配一条命令。匹配是在 Claude Code 把复合命令拆开、去掉包装之后做的，所以 `cd /tmp && git push --force` 里的子命令照样会被 deny 规则命中。
+
+`git push` 的 `--force` 分三种位置写了规则（开头、中间、结尾），用带空格的写法避开 `--force-with-lease`——第 13 节允许在自己的功能分支上用后者。
+
+## 挡不住的
+
+- **SQL 语句**：`DROP`/`TRUNCATE`、无 `WHERE` 的 `DELETE`/`UPDATE` 不是命令，配不进这里。
+- **脚本内部**：`bash deploy.sh` 里做什么，这里看不到。
+- **换个写法调用**：`/bin/rm -rf` 不会命中 `Bash(rm -rf *)`。
+- **前置参数**：`docker compose -p x down -v` 这类把 flag 放在子命令前面的写法只覆盖了常见几种，不是穷举。
+
+所以这份清单是**第一层**，第 8 节的人工确认资源名、备份分离、最小权限都省不掉。Claude Code 自己的文档也把 Bash 规则定位成「覆盖 Claude 通常写出的那种调用」，不是围绕某个程序的安全边界。
+
+## 改的时候
+
+加规则先问三件事：这个命令真的没有正当用法吗、它在不同位置（前置/后置参数）能不能被绕过、写完之后 `--force-with-lease` 这类**允许**的写法会不会被误伤。

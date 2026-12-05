@@ -1,13 +1,4 @@
 {
-  "_说明": [
-    "Claude Code 的默认拒绝清单起点，条目对应正文第 8 节「默认拒绝的命令」。",
-    "用法：把 permissions 合并进 ~/.claude/settings.json 或项目的 .claude/settings.json。",
-    "语法：Bash(规则) 里的 * 匹配任意文本（含空格），所以既能写开头的 Bash(dd *)，也能写中间的 Bash(git push * --force *)；",
-    "不带 * 则精确匹配一条命令。详见 code.claude.com/docs/en/permissions。",
-    "git push 的 --force 分开头、结尾、中间三种位置写：用带空格的写法可以避开 --force-with-lease（第 13 节允许在自有分支上用）。",
-    "覆盖不到的：SQL 语句（DROP/TRUNCATE、无 WHERE 的 DELETE/UPDATE）不是命令，配不进这里；",
-    "/bin/rm 这类绝对路径调用、以及脚本内部的破坏性操作也不会命中前缀规则，只能靠第 8 节的人工确认资源名那一层。"
-  ],
   "permissions": {
     "deny": [
       "Bash(rm -rf *)",
@@ -15,6 +6,7 @@
       "Bash(find * -delete*)",
       "Bash(xargs rm -rf*)",
       "Bash(rsync * --delete*)",
+      "Bash(rsync --delete*)",
       "Bash(dd *)",
       "Bash(mkfs*)",
       "Bash(chmod -R 777*)",
@@ -25,8 +17,11 @@
       "Bash(git push * --force *)",
       "Bash(git push * --force)",
       "Bash(git push -f *)",
+      "Bash(git push * -f *)",
+      "Bash(git push * -f)",
       "Bash(git worktree remove --force*)",
       "Bash(docker compose down -v*)",
+      "Bash(docker compose * down -v*)",
       "Bash(docker volume prune*)",
       "Bash(docker system prune*)",
       "Bash(docker rm -f *)",
