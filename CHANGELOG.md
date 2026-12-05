@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- `docs/quickstart.md` 的 Codex 软链命令改为按 `${CODEX_HOME:-$HOME/.codex}` 取目录：原先写死 `~/.codex`，设了 `CODEX_HOME` 的读者照跑会把链接建到错的地方。同时把「目标已存在时 `ln -s` 会报错」改成实测的两种情形：普通文件报 `File exists`（exit 1），目录则静默建出 `AGENTS.md/AGENTS.md` 废链接（exit 0）。（v1.2.4 复评发现）
+
 ## [v1.2.4] - 2026-12-05
 
 第二轮多路评审（CodeRabbit + 两路 Codex）在 `9c3e970..e2d8b84` 上的结论。7 条成立，1 条经核不成立。
