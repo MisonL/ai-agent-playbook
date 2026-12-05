@@ -21,7 +21,7 @@
 
 | 工具 | 做法 |
 | --- | --- |
-| Claude Code | 在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`。用户级只读这一个文件，`.agents/` 目录下的东西不会自动读，不写这行不生效。项目级相反：仓库根的 `AGENTS.md` 会被直接读（v2.1.277+），同目录还有 `CLAUDE.md` 时两者都在 |
+| Claude Code | 在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`。用户级只读这一个文件，`.agents/` 目录下的东西不会自动读，不写这行不生效。项目级另说：仓库根没有 `CLAUDE.md` 时会直接读 `AGENTS.md`（v2.1.277+）；一旦同目录或上层有 `CLAUDE.md` 或 `CLAUDE.local.md`，默认只读 `CLAUDE.md`，要两者都读得把 Project instructions 设为 `claude-md-and-agents-md` |
 | Codex | 全局文件是 `~/.codex/AGENTS.md`（设了 `CODEX_HOME` 就是 `$CODEX_HOME/AGENTS.md`），不是 `~/.agents/`。按环境变量建目录再软链：`d="${CODEX_HOME:-$HOME/.codex}"; mkdir -p "$d" && ln -s ~/.agents/AGENTS.md "$d/AGENTS.md"`。目标已存在时 `ln -s` 不一定报错：是普通文件会报 `File exists`（exit 1），是目录则在它下面再建一层 `AGENTS.md/AGENTS.md`（exit 0，链接是废的）。两种情况都先合并或先删 |
 | 单个项目 | 把要采用的部分合并进项目根的 `AGENTS.md`；已经有一份就对照着合，别整份覆盖 |
 
