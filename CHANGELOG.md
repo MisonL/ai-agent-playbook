@@ -5,9 +5,9 @@
 ## [Unreleased]
 
 ### Fixed
-- `docs/quickstart.md` 的 Claude Code 项目级说明（CodeRabbit 复评又补三处）：用户级的 `~/.claude/CLAUDE.md` 和托管策略不参与抑制判断，别把家目录下的项目误判；`CLAUDE.md` 自己 `@AGENTS.md` 导入时默认两份都读，不必改设置；抑制 `AGENTS.md` 的文件还包括 `.claude/CLAUDE.md`；2.1.277–2.1.280 在 Bedrock 或关遥测的会话里可能仍不读，建议 v2.1.281+。原记录：原写「同目录还有 `CLAUDE.md` 时两者都在」，与实际相反——官方默认 `claude-md-or-agents-md` 只读 `CLAUDE.md`，要两者都读须把 Project instructions 设为 `claude-md-and-agents-md`。（v1.2.4 复评发现）
-- `examples/README.md` 的绕过示例里，`git clean -xdf`、`xargs -n1 rm -rf`、`docker compose -p x down -v` 已被 v1.2.4 新增的规则命中，不能继续列为绕过实例；换成按官方匹配规则逐条核过、确实命不中的写法，并把「实测能绕过」改成「按官方匹配规则核过」，不再声称实测。（v1.2.4 复评发现）
-- `docs/quickstart.md` 的 Codex 行补一条：`$CODEX_HOME` 里有非空的 `AGENTS.override.md` 时 Codex 只读它、不读 `AGENTS.md`，软链前要先确认；空文件则回退到 `AGENTS.md`（codex-cli 0.173.0 实测，全局与项目级空 override 行为不同，文案只覆盖全局）。原记录：`docs/quickstart.md` 的 Codex 软链命令改为按 `${CODEX_HOME:-$HOME/.codex}` 取目录：原先写死 `~/.codex`，设了 `CODEX_HOME` 的读者照跑会把链接建到错的地方。同时把「目标已存在时 `ln -s` 会报错」改成实测的两种情形：普通文件报 `File exists`（exit 1），目录则静默建出 `AGENTS.md/AGENTS.md` 废链接（exit 0）。（v1.2.4 复评发现）
+- `docs/quickstart.md` 的 Codex 安装说明（v1.2.4 复评后连修三处）：软链命令改为按 `${CODEX_HOME:-$HOME/.codex}` 取目录；目标已存在时写明两种实测结果——普通文件报 `File exists`（exit 1），目录则静默建出 `AGENTS.md/AGENTS.md` 废链接（exit 0）；补 `AGENTS.override.md` 非空时完全替代 `AGENTS.md`、空文件回退（codex-cli 0.173.0 实测，文案只覆盖全局目录）。
+- `docs/quickstart.md` 的 Claude Code 项目级说明（复评后连修四处）：默认 `claude-md-or-agents-md` 下，同目录或上层有 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` 时只读 CLAUDE 文件，用户级 `~/.claude/CLAUDE.md` 与托管策略不计入；自读 `AGENTS.md` 建议 v2.1.281+（2.1.277–2.1.280 的 Bedrock 或关遥测会话可能仍不读）；两者都读可设 `claude-md-and-agents-md`，或让 `CLAUDE.md` 自己 `@AGENTS.md` 导入。
+- `examples/README.md` 的绕过示例：换掉 `git clean -xdf`、`xargs -n1 rm -rf`、`docker compose -p x down -v` 三条已被 v1.2.4 新增规则命中的写法，措辞从「实测能绕过」改为「按官方匹配规则逐条核过」。
 
 ## [v1.2.4] - 2026-12-05
 
