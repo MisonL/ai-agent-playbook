@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+## [v1.2.2] - 2026-12-05
+
+发布后自查 `examples/claude-code-deny.json` 又发现三处，一并修掉。
+
+### Fixed
+
+- `Bash(git push * -f *)` 和 `Bash(git push * -f)` 缺位：`-f` 写在后面对（`git push origin main -f`）原来直接绕过。现在 `--force` 和 `-f` 的开头、中间、结尾三种位置都覆盖，`--force-with-lease` 仍然放行。
+- `Bash(rsync --delete*)` 缺位：`--delete` 作为第一个参数时（`rsync --delete -a src dst`）原来不命中。
+- `Bash(docker compose * down -v*)` 缺位：`-p` 这类 flag 放在子命令前面时（`docker compose -p x down -v`）原来不命中。
+- `claude-code-deny.json` 去掉自定义顶层键 `_说明`，改成纯 `{"permissions": {...}}`。`settings.json` 不认自定义键，整份复制过去可能被判为无效配置。说明搬到新增的 `examples/README.md`，写清匹配语义、挡不住的四类情况、以及加规则前要问的三件事。
+
 ## [v1.2.1] - 2026-12-05
 
 按项目标准跑的多路评审（CodeRabbit + 两路 Codex）修掉的问题。都在 v1.2.0 新增的内容里，是修正不是新增。

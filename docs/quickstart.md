@@ -25,7 +25,7 @@
 
 ## 第 2 步：设三道闸（10 分钟）
 
-1. **默认拒绝的命令**：把[第 8 节](../AGENTS.md#8-防删库)那张表变成工具配置，别指望提示词。仓库里的 [`examples/claude-code-deny.json`](../examples/claude-code-deny.json) 是一个起点。
+1. **默认拒绝的命令**：把[第 8 节](../AGENTS.md#8-防删库)那张表变成工具配置，别指望提示词。仓库里的 [`examples/claude-code-deny.json`](../examples/claude-code-deny.json) 是一个起点，[说明写在它旁边](../examples/README.md)：能挡什么、挡不住什么、加规则时要注意什么。
 2. **CI 必须过才能合**：项目里有哪几样就设哪几样——测试、类型检查、lint，失败就是红，不靠重跑变绿。纯文档项目没有 typecheck，别硬凑一个空的。
 3. **评审分级**：P0~P3，提 PR 前 P0~P2 清零。小项目单路评审加核心自测就够，多人协作、对外发布、高风险改动再加路数（[第 13 节](../AGENTS.md#多代理评审和分级)）。
 
