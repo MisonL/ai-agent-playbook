@@ -1,6 +1,6 @@
 # Claude Code 的默认拒绝清单
 
-`claude-code-deny.json` 是正文第 8 节「默认拒绝的命令」在 Claude Code 里的起点。说明写在这里，不写在 JSON 里——`settings.json` 不认自定义顶层键，多一个 `_说明` 可能让整份配置被判为无效。**只把 `permissions` 这一段合并进去。**
+`claude-code-deny.json` 是正文第 8 节「默认拒绝的命令」在 Claude Code 里的起点。说明写在这里，不写在 JSON 里——配置文件里的注释键没有意义：2.1.335 实测多一个自定义顶层键仍能加载、deny 照样生效，但这不是承诺的行为，别把注释当配置的一部分。**只把 `permissions` 这一段合并进去。**
 
 ## 怎么用
 
@@ -8,7 +8,7 @@
 
 ## 规则怎么匹配
 
-`Bash(规则)` 里的 `*` 匹配任意文本，**包括空格**，所以一个规则能覆盖一族命令；不带 `*` 就是精确匹配一条命令。匹配是在 Claude Code 把复合命令拆开、去掉包装之后做的，所以 `cd /tmp && git push --force` 里的子命令照样会被 deny 规则命中。
+`Bash(规则)` 里的 `*` 匹配任意文本，**包括空格**，所以一个规则能覆盖一族命令；不带 `*` 就是精确匹配一条命令。匹配是在 Claude Code 把复合命令拆开、去掉包装之后做的（2.1.335 实测：`true && rm -rf X` 与 `timeout 10 rm -rf X` 都会被 `Bash(rm -rf X)` 拦下），所以 `cd /tmp && git push --force` 里的子命令照样会被 deny 规则命中。
 
 `git push` 的 `--force` 分三种位置写了规则（开头、中间、结尾），用带空格的写法避开 `--force-with-lease`——第 13 节允许在自己的功能分支上用后者。
 
