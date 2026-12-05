@@ -14,12 +14,16 @@
 
 ## 挡不住的
 
-- **SQL 语句**：`DROP`/`TRUNCATE`、无 `WHERE` 的 `DELETE`/`UPDATE` 不是命令，配不进这里。
-- **脚本内部**：`bash deploy.sh` 里做什么，这里看不到。
-- **换个写法调用**：`/bin/rm -rf` 不会命中 `Bash(rm -rf *)`。
-- **前置参数**：`docker compose -p x down -v` 这类把 flag 放在子命令前面的写法只覆盖了常见几种，不是穷举。
+**这份清单是绊线，不是边界。** 下面每一条都实测能绕过（不是推测），所以别把「配上了」当成「挡住了」：
 
-所以这份清单是**第一层**，第 8 节的人工确认资源名、备份分离、最小权限都省不掉。Claude Code 自己的文档也把 Bash 规则定位成「覆盖 Claude 通常写出的那种调用」，不是围绕某个程序的安全边界。
+- **参数换个位置或换个写法**：`rm --recursive --force`、`git clean -xdf`、`xargs -n1 rm -rf`、`docker compose down --volumes`、`kubectl delete ns`、`redis-cli -h host FLUSHALL`。
+- **换个名字调用**：`/bin/rm -rf`、`sh -c '...'`、`git -C repo clean -fdx`。
+- **脚本内部**：`bash deploy.sh` 里做什么，这里看不到。
+- **SQL 语句**：`DROP`/`TRUNCATE`、无 `WHERE` 的 `DELETE`/`UPDATE` 不是命令，配不进这里。
+- **PowerShell**：它是独立的权限工具，`Bash(...)` 规则管不到；这份清单另写了几条 `PowerShell(Remove-Item ...)`，同样只是绊线。
+- **前置参数**：`docker compose -p x down -v` 这类把 flag 放在子命令前面的写法只覆盖了常见几种。
+
+所以第 8 节的人工确认资源名、备份分离、最小权限、沙箱，一层都省不掉。Claude Code 自己的文档也把 Bash 规则定位成「覆盖 Claude 通常写出的那种调用」，明确说它不是围绕某个程序的安全边界。
 
 ## 改的时候
 

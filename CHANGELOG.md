@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+## [v1.2.4] - 2026-12-05
+
+第二轮多路评审（CodeRabbit + 两路 Codex）在 `9c3e970..e2d8b84` 上的结论。7 条成立，1 条经核不成立。
+
+### Fixed
+
+- **第 14 节的字节边界差了一位**。实测拿长度可控的文件探边界：**32,768 字节完整，32,769 才截断**。v1.2.3 写的 32,767 是错的，已改。
+- **`docs/quickstart.md` 的密钥自查命令跑不了**。`rg -uu` 没给搜索模式，实跑 exit 2：`ripgrep requires at least one pattern`。改成能直接复制的两条命令。
+- **`docs/quickstart.md` 的 Codex 软链缺前提**。`~/.codex` 目录不存在时 `ln -s` exit 1；源文件不存在时 `ln -s` 静默成功、生成悬空链接，Codex 什么也读不到。现在把「先把文件放到 `~/.agents/AGENTS.md`」提到表格之前作为共同前提，Codex 行补上 `mkdir -p ~/.codex` 和目标已存在的处理。
+- **`docs/quickstart.md` 对 Claude Code 的说明说绝对了**。用户级只读 `~/.claude/CLAUDE.md`（官方明确「`.agents/` 目录下的文件不自动读」），但**项目级**会直接读仓库根的 `AGENTS.md`（v2.1.277+）。现在两种情形分开写。
+- **示例配置补了 PowerShell**。`PowerShell(...)` 和 `Bash(...)` 是两套规则，原来 36 条全是 `Bash(...)`，第 8 节点名的 `Remove-Item -Recurse -Force` 完全没有覆盖。
+- **示例配置补了几个实测能绕过的形态**：`git clean -xdf`、`git clean -fd`、`xargs -n1 rm -rf`。
+- **`examples/README.md` 把「挡不住的四类」改成「绊线不是边界」**，逐条列出实测能绕过的写法（参数换位、换名字调用、脚本内部、SQL、PowerShell、前置参数），并说明别把「配上了」当「挡住了」。
+- CHANGELOG v1.2.3 里那组 88,650 字节 / 43,148 字符是**实测当时的快照**，v1.2.3 定稿后文件已是 88,840 / 43,220。原文没标注，这里补上。
+
+### 未采纳
+
+- 一条 P2 说 `Bash(git push --force *)` 不匹配裸 `git push --force`。判据是 Python `fnmatchcase` 的模拟，不是 Claude Code 的实际匹配器；官方文档写明「尾部 `*` 前有空格时也匹配裸命令」。该报告自己也写了「实际匹配器未能核实」。不改。
+
 ## [v1.2.3] - 2026-12-05
 
 文件开头那段关于「注入多少」的说法是错的，实测后改写。

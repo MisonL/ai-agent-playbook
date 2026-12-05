@@ -36,7 +36,13 @@
       "Bash(prisma migrate reset*)",
       "Bash(npx prisma migrate reset*)",
       "Bash(flyway clean*)",
-      "Bash(redis-cli FLUSHALL*)"
+      "Bash(redis-cli FLUSHALL*)",
+      "PowerShell(Remove-Item -Recurse -Force*)",
+      "PowerShell(Remove-Item -Force -Recurse*)",
+      "PowerShell(Remove-Item -r*)",
+      "Bash(git clean -xdf*)",
+      "Bash(git clean -fd*)",
+      "Bash(xargs * rm -rf*)"
     ]
   }
 }

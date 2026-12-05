@@ -11,16 +11,18 @@
 | 线 | 怎么算有了 | 手册位置 |
 | --- | --- | --- |
 | 版本控制 | 项目在 git 里，主分支不允许直接提交 | [第 13 节](../AGENTS.md#13-github--gitlab-怎么用) |
-| 密钥 | 已提交历史（`git log -p`）和当前工作区（`rg -uu` 扫一遍）里都搜不到 `.env`、token、连接串 | [第 7 节](../AGENTS.md#7-安全这根线) |
+| 密钥 | 已提交历史和工作区都扫过：`git log -p -S'api_key' --oneline`（`secret`、`token`、`sk-` 各跑一次），以及 `rg -uu -e 'api[_-]?key' -e 'secret' -e 'sk-' .`，都搜不到才算过 | [第 7 节](../AGENTS.md#7-安全这根线) |
 | 备份 | 数据库有真正恢复过一次的备份，不是「配了但没试过」 | [第 8、9 节](../AGENTS.md#8-防删库) |
 | 日志 | 关键路径有日志，错误带请求 ID，不记密码和明文手机号 | [第 16 节](../AGENTS.md#16-日志和监控) |
 
 ## 第 1 步：装进工具（5 分钟）
 
+所有工具都从同一份源文件出发：先把本手册放到 `~/.agents/AGENTS.md`（已有自己的全局指令就合并，别整份覆盖）。这一步不做，下面哪条都落空。
+
 | 工具 | 做法 |
 | --- | --- |
-| Claude Code | 先把本手册放到 `~/.agents/AGENTS.md`（已有自己的全局指令就合并，别整份覆盖），再在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`。Claude Code 默认只读 `CLAUDE.md`，不写这行不会生效 |
-| Codex | Codex 的全局文件是 `~/.codex/AGENTS.md`，不是 `~/.agents/`。软链过去：`ln -s ~/.agents/AGENTS.md ~/.codex/AGENTS.md`，已有就合并 |
+| Claude Code | 在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`。用户级只读这一个文件，`.agents/` 目录下的东西不会自动读，不写这行不生效。项目级相反：仓库根的 `AGENTS.md` 会被直接读（v2.1.277+），同目录还有 `CLAUDE.md` 时两者都在 |
+| Codex | 全局文件是 `~/.codex/AGENTS.md`（设了 `CODEX_HOME` 就是 `$CODEX_HOME/AGENTS.md`），不是 `~/.agents/`。先把目录建好再软链：`mkdir -p ~/.codex && ln -s ~/.agents/AGENTS.md ~/.codex/AGENTS.md`。目标已存在时 `ln -s` 会报错，先合并或先删 |
 | 单个项目 | 把要采用的部分合并进项目根的 `AGENTS.md`；已经有一份就对照着合，别整份覆盖 |
 
 ## 第 2 步：设三道闸（10 分钟）
