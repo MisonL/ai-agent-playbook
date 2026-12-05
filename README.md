@@ -4,13 +4,13 @@
 
 [![Format](https://img.shields.io/badge/format-Markdown-000000)](AGENTS.md)
 [![Language](https://img.shields.io/badge/language-%E4%B8%AD%E6%96%87-D97757)](AGENTS.md)
-[![Status](https://img.shields.io/badge/status-v1.3.1-2ea44f)](CHANGELOG.md)
+[![Status](https://img.shields.io/badge/status-v1.4.0-2ea44f)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
 ![AI Agent Playbook：和 AI agent 一起干活的工程协作手册](assets/social-preview.png)
 
 > [!NOTE]
-> 当前版本：v1.3.1 · 2026-12-05。正文共 31 节，约 1050 行。
+> 当前版本：v1.4.0 · 2026-12-05。正文共 31 节，约 1050 行。
 >
 > **给谁看**：用 Claude Code、Codex、dsh-tui、Orca 写代码的人，以及要给团队定 AI 底线的人。不适合谁见[文末](#不适合谁)。
 >
@@ -26,7 +26,6 @@
 - [怎么用](#怎么用)
 - [推荐搭配](#推荐搭配)
   - [开发范式](#开发范式)
-    - [推广](#推广)
   - [Skill](#skill)
   - [CLI 工具](#cli-工具)
   - [软件](#软件)
@@ -113,14 +112,6 @@ cp AGENTS.md "$DEST"
 | Orca 移动端用得多 | Claude Code 主力；dsh-tui 兼容性不够好 |
 
 主力开发需要长上下文和稳定的工具调用；Codex 的强项是审查和研究，不要让它长期占着主开发位。模型和上下文按账号/渠道能力来，1M context 和视觉不是所有套餐都稳定，先确认可用再开。
-
-#### 推广
-
-> 推广链接（含返佣：`aff` 参数会随点击发给服务商）：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`。「缓存命中率 99.97%+」不是服务商宣传口径，是作者自己账号的实测值：2026-12-03 的 `deepseek-v4.1-flash` 请求，逐次缓存命中率在 99%–100%，多数是 100%。
-
-![StraitAPI 用量面板：2026-12-03 的 deepseek-v4.1-flash 请求逐次缓存命中 99%–100%](assets/straitapi-usage-cache.jpg)
-
-*图：StraitAPI 用量面板，作者自己账号 2026-12-03 的记录；每行右侧「缓存↓」是该次请求的命中量与本行 Token 之比。*
 
 ### Skill
 
