@@ -6,6 +6,8 @@
 
 ## [v1.2.5] - 2026-12-06
 
+> PR：[#20](https://github.com/MisonL/ai-agent-playbook/pull/20)
+
 ### Added
 - 正文第 14 行的工具加载说明补一条 Codex 的坑：`$CODEX_HOME`（默认 `~/.codex`）里若有非空的 `AGENTS.override.md`，Codex 只读它、完全不读 `AGENTS.md`，本文件会静默失效；空文件则回退（codex-cli 0.173.0 实测）。
 
@@ -15,6 +17,8 @@
 - `examples/README.md` 的绕过示例：换掉 `git clean -xdf`、`xargs -n1 rm -rf`、`docker compose -p x down -v` 三条已被 v1.2.4 新增规则命中的写法，措辞从「实测能绕过」改为「按官方匹配规则逐条核过」。
 
 ## [v1.2.4] - 2026-12-05
+
+> PR：[#15](https://github.com/MisonL/ai-agent-playbook/pull/15)
 
 第二轮多路评审（CodeRabbit + 两路 Codex）在 `9c3e970..e2d8b84` 上的结论。7 条成立，1 条经核不成立。
 
@@ -35,6 +39,8 @@
 
 ## [v1.2.3] - 2026-12-05
 
+> PR：[#14](https://github.com/MisonL/ai-agent-playbook/pull/14)
+
 文件开头那段关于「注入多少」的说法是错的，实测后改写。
 
 ### Fixed
@@ -44,6 +50,8 @@
 - 顺带补上 Claude Code 侧的准确说法：`@` 导入不省上下文（导入的文件和引用它的文件一起进上下文），最多四层。
 
 ## [v1.2.2] - 2026-12-05
+
+> PR：[#13](https://github.com/MisonL/ai-agent-playbook/pull/13)
 
 发布后自查 `examples/claude-code-deny.json` 又发现三处，一并修掉。
 
@@ -55,6 +63,8 @@
 - `claude-code-deny.json` 去掉自定义顶层键 `_说明`，改成纯 `{"permissions": {...}}`。`settings.json` 不认自定义键，整份复制过去可能被判为无效配置。说明搬到新增的 `examples/README.md`，写清匹配语义、挡不住的四类情况、以及加规则前要问的三件事。
 
 ## [v1.2.1] - 2026-12-05
+
+> PR：[#12](https://github.com/MisonL/ai-agent-playbook/pull/12)
 
 按项目标准跑的多路评审（CodeRabbit + 两路 Codex）修掉的问题。都在 v1.2.0 新增的内容里，是修正不是新增。
 
@@ -72,6 +82,8 @@
 - `examples/claude-code-deny.json`：把 `dd`、`chown -R`、`chmod -R 777`、`find -delete` 等列进「写不成前缀」是错的——`*` 匹配任意文本（含空格），这些都能配。改成真实可配，并把真正的空白（SQL 语句、绝对路径调用、脚本内部）写清楚。
 
 ## [v1.2.0] - 2026-12-05
+
+> 提交：[9c3e970](https://github.com/MisonL/ai-agent-playbook/commit/9c3e970)（直接推送，无 PR）
 
 把三路独立评审的问题一次清零，并把手册从「只有正文」补成能直接上手的东西。**MINOR**：正文新增五类原来没有的约束，另加两个配套文件；采用本手册的人，agent 行为会跟着变。
 
