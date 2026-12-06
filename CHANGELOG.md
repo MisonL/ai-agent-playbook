@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+## [v1.2.7] - 2026-12-07
+
+本轮全局标准评审（基线 `66fb66b`，CodeRabbit + 两路 Codex）的 4 条修复，另更正一处发布记录。
+
+### Fixed
+- `docs/quickstart.md` 的密钥扫描只看当前分支、区分大小写：`git log -p -S'api_key'` 漏掉其他分支和大小写变体（临时仓库实测：feature 分支的 `api_key` 与主干的 `API_KEY` 都要 `--all -i` 才扫得到）。补成 `git log --all -p -i -S'api_key' --oneline`。
+- 第 25 节写了不存在的 `plugin dev approve` 子命令：`orca plugin dev` 只有 watch/load/reload/inspect/emit/hook/request/unload，批准是 `load`/`reload` 的 `--approve <fingerprint>`；改为 `load`/`reload`（包括 `--approve` 批准）。
+- 第 27 节把 `firecrawl find-tools` 当成找人找公司的搜索：1.30.0 实测它的位置参数是 URL、只发现工具契约，不执行检索。改为 `firecrawl search`。
+- 第 26 节和 §30 表格的运行时检查裸跑 `ego-browser nodejs`：非 TTY 下没有输出、还可能等 stdin（交互终端里是进 REPL）。改为 `ego-browser nodejs -e 'console.log(1)'`，能打印出 `1` 才算可用。
+- v1.2.6 的 tag 说明与发布提交写「11 条修复」，与 PR #29、CHANGELOG 记录的 10 条不一致（tvly/firecrawl 两条子命令按一条计）；已发布的 tag 与提交不移动，以 CHANGELOG 为准。
+
 ## [v1.2.6] - 2026-12-06
 
 ### Fixed
