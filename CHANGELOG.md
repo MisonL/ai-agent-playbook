@@ -5,8 +5,10 @@
 ## [Unreleased]
 
 ### Fixed
+- 正文开头「Claude Code、Codex、dsh 这些工具都读这一份」把 dsh 说满了：dsh 的 profile 默认不一定注入全文，只在会话里提示文件存在、由模型按需读取（本机 liangshen preset 明写 Instruction FILES are NOT injected）。改成按工具分别说明。
+- `docs/quickstart.md` 的「第 8、9 节」只链到第 8 节，第 9 节「数据库和数据」到不了；拆成两个链接。
 - `examples/README.md` 的两处说法按实测改准：删掉「settings.json 不认自定义顶层键、加 `_说明` 可能让整份配置无效」——2.1.335 实测加自定义键后 deny 照样生效，原说法站不住；「复合命令拆开、去掉包装」补上实测证据（`true && rm -rf X`、`timeout 10 rm -rf X` 均被拦）。
-- `examples/claude-code-deny.json` 补齐第 8 节点名、但清单里没有的命令形态规则 11 条：`prisma db push --force-reset`（含 `npx`）、`drizzle-kit push --force`、`rails db:drop`（含 `bin/rails`）、`manage.py flush`（含 `python` 前缀与 `django-admin`）、`mongosh`/`mongo` 的 `dropDatabase`。此前 §8 列了它们，JSON 却没配，按 JSON 装的人以为都挡住了。
+- `examples/claude-code-deny.json` 补齐第 8 节点名、但清单里没有的命令形态规则 10 条：`prisma db push --force-reset`（含 `npx`）、`drizzle-kit push --force`、`rails db:drop`（含 `bin/rails`）、`manage.py flush`（含 `python` 前缀与 `django-admin`）、`mongosh`/`mongo` 的 `dropDatabase`。此前 §8 列了它们，JSON 却没配，按 JSON 装的人以为都挡住了。
 - 正文开头的「八万八千字节」改成「八万多字节」：正文已经涨到 89 KB，写死数字会一直过期。
 
 
