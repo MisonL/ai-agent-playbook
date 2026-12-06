@@ -89,7 +89,7 @@
 
 ## [v1.2.0] - 2026-12-05
 
-> 提交：[9c3e970](https://github.com/MisonL/ai-agent-playbook/commit/9c3e970)（直接推送，无 PR）
+> 由 [#8](https://github.com/MisonL/ai-agent-playbook/pull/8)、[#9](https://github.com/MisonL/ai-agent-playbook/pull/9)、[#10](https://github.com/MisonL/ai-agent-playbook/pull/10)、[#11](https://github.com/MisonL/ai-agent-playbook/pull/11) 合并重写而成，最终提交 [9c3e970](https://github.com/MisonL/ai-agent-playbook/commit/9c3e970)。这几个 PR 标题里的 v1.3.0/v1.3.1/v1.4.0 已在版本收敛时并入本版。
 
 把三路独立评审的问题一次清零，并把手册从「只有正文」补成能直接上手的东西。**MINOR**：正文新增五类原来没有的约束，另加两个配套文件；采用本手册的人，agent 行为会跟着变。
 
@@ -121,11 +121,15 @@
 
 ## [v1.1.3] - 2026-12-04
 
+> PR：[#7](https://github.com/MisonL/ai-agent-playbook/pull/7)
+
 ### Fixed
 
 - README 推广块把「缓存命中率 99.97%+」标成了「服务商自述、作者未实测」，这是错的。该数字来自作者自己账号的用量记录，不是服务商宣传口径。现在改成实测表述，并附上 StraitAPI 用量面板截图（`assets/straitapi-usage-cache.jpg`）：2026-12-03 的 `deepseek-v4.1-flash` 请求，逐次缓存命中率在 99%–100%。v1.1 条目里那句错误标注保留原样作为历史记录，不移动已发布的 tag。
 
 ## [v1.1.2] - 2026-12-04
+
+> PR：[#6](https://github.com/MisonL/ai-agent-playbook/pull/6)
 
 按三路独立评审（两路 Claude Code 只读、一路 Codex）的结论修正，以口径对齐为主。**不是纯措辞调整**：第 14、27、29 节各补了一条原来没有的判断标准，第 8 节收紧了一处，第 26 节改了标题。
 
@@ -151,11 +155,15 @@
 
 ## [v1.1.1] - 2026-12-04
 
+> PR：[#4](https://github.com/MisonL/ai-agent-playbook/pull/4)
+
 ### Fixed
 
 - 删掉 v1.1 条目里「打完 tag 即失效」的过期待办（tag 已打好），`[Unreleased]` 归空。这次清理原先只有一个 commit、没有版本归属，与正文第 14 节「版本号与 tag、changelog 一致」不符；本 patch 版本把它收进来。
 
 ## [v1.1] - 2026-12-04
+
+> PR：[#2](https://github.com/MisonL/ai-agent-playbook/pull/2)
 
 按独立评审结论，修掉「手册自己没遵守自己写的规则」的几处，并补了两条 agent 相关约束（应用安全、代理和沙箱各一条）。
 
@@ -179,5 +187,7 @@
 - README 中 `weknora-kb-format` 指向 `github.com/Tencent/WeKnora` 的链接：该仓库内不存在同名 skill。核查方式：`gh api "repos/Tencent/WeKnora/git/trees/main?recursive=1" --jq '.tree[].path'` 只列出 `cli/skills/weknora-rag-search`、`cli/skills/weknora-shared`、`examples/skills/pdf-processing` 等，无 `weknora-kb-format`。链接会把人带到产品首页。改为文字说明「作者自建 skill，未公开发布，没有安装入口」。
 
 ## [v1.0] - 2026-12-03
+
+> 提交：[4560a94](https://github.com/MisonL/ai-agent-playbook/commit/4560a94)（直接推送，无 PR）
 
 初版。31 节，按六部分组织：总则与做事方式、安全与数据、工程与交付、协作与资源、工具与环境、运行与收尾。此版本为回溯标注：`v1.0` 的 annotated tag 在发布 v1.1 时一并补打，指向 `4560a94`。
