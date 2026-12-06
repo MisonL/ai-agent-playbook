@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [v1.2.6] - 2026-12-06
+
 ### Fixed
 - 复评指出上一轮修复自身写错两处：`examples/README.md` 拿 `kubectl diff` 当删除预览的替代（它比的是应用清单的差异，不是删除预览）；第 6 节说 `tail`/`head`「永远是 0」也不对（参数写错会非 0）。都按实测改准。
 - 第 27 节给了两个不存在的子命令：`tvly entity`/`tvly list` 在 tavily-cli 1.0.2 里没有，`firecrawl extract` 在 1.30.0 里也没有，读者照抄会直接报错。改成实际存在的子命令（`tvly search`、`firecrawl find-tools`、`firecrawl agent`），监控一栏去掉 tvly。
@@ -15,7 +17,6 @@
 - `examples/README.md` 的两处说法按实测改准：删掉「settings.json 不认自定义顶层键、加 `_说明` 可能让整份配置无效」——2.1.335 实测加自定义键后 deny 照样生效，原说法站不住；「复合命令拆开、去掉包装」补上实测证据（`true && rm -rf X`、`timeout 10 rm -rf X` 均被拦）。
 - `examples/claude-code-deny.json` 补齐第 8 节点名、但清单里没有的命令形态规则 10 条：`prisma db push --force-reset`（含 `npx`）、`drizzle-kit push --force`、`rails db:drop`（含 `bin/rails`）、`manage.py flush`（含 `python` 前缀与 `django-admin`）、`mongosh`/`mongo` 的 `dropDatabase`。此前 §8 列了它们，JSON 却没配，按 JSON 装的人以为都挡住了。
 - 正文开头的「八万八千字节」改成「八万多字节」：正文已经涨到 89 KB，写死数字会一直过期。
-
 
 ## [v1.2.5] - 2026-12-06
 
