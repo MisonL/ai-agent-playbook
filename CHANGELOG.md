@@ -89,7 +89,7 @@
 
 ## [v1.2.0] - 2026-12-05
 
-> 由 [#8](https://github.com/MisonL/ai-agent-playbook/pull/8)、[#9](https://github.com/MisonL/ai-agent-playbook/pull/9)、[#10](https://github.com/MisonL/ai-agent-playbook/pull/10)、[#11](https://github.com/MisonL/ai-agent-playbook/pull/11) 合并重写而成，最终提交 [9c3e970](https://github.com/MisonL/ai-agent-playbook/commit/9c3e970)。这几个 PR 标题里的 v1.3.0/v1.3.1/v1.4.0 已在版本收敛时并入本版。
+> 由 [#8](https://github.com/MisonL/ai-agent-playbook/pull/8)、[#9](https://github.com/MisonL/ai-agent-playbook/pull/9)、[#10](https://github.com/MisonL/ai-agent-playbook/pull/10) 合并重写而成，最终提交 [9c3e970](https://github.com/MisonL/ai-agent-playbook/commit/9c3e970)。同批的 #11（删除推广）在版本收敛时撤销，未进入本版。
 
 把三路独立评审的问题一次清零，并把手册从「只有正文」补成能直接上手的东西。**MINOR**：正文新增五类原来没有的约束，另加两个配套文件；采用本手册的人，agent 行为会跟着变。
 
