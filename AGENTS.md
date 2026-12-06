@@ -875,7 +875,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 worker 因 API 渠道中断时，先用 `orca orchestration worker-read` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id>` 让它从断点继续；已经停了就带原 spec 和断点摘要重开。不要因为一次额度、限流或网络错误就判定任务失败。
 
-调试插件别在开发目录里 `plugin dev load`/`reload`/`approve`；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 unload 再 load 生产目录。
+调试插件别在开发目录里 `plugin dev load`/`reload`（包括 `--approve` 批准）；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 unload 再 load 生产目录。
 
 任务和承诺用 `orca bot item` 建 item、更新状态、记结论。需要用户拍板就设 needs-you，把问题和选项写清楚，别把决定埋在聊天里。
 
@@ -914,7 +914,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 脚本用 ego 的 CDP 逃生通道 `page.cdp()` 和事件缓冲 `page.events()`。
 
-用 `ego-browser` 时，开工前先确认运行时：`ego-browser nodejs` 能打印一行输出。不能用就按它的 skill 里 `references/install.md` 排查；在 Orca 里这种情况直接改用 Orca 嵌入式浏览器，别偷偷换成第三个方案。
+用 `ego-browser` 时，开工前先确认运行时：`ego-browser nodejs -e 'console.log(1)'` 能打印出 `1`（裸跑 `ego-browser nodejs` 交互终端会进 REPL、非 TTY 下没有输出还可能等 stdin，别拿它当检查）。不能用就按它的 skill 里 `references/install.md` 排查；在 Orca 里这种情况直接改用 Orca 嵌入式浏览器，别偷偷换成第三个方案。
 
 环境里确实没有 ego-browser，才用项目已有的方案。别为了一个任务临时引入新的浏览器框架。
 
@@ -927,7 +927,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 联网优先用 CLI；这套 CLI 可用时别用 Claude Code 自带的 `WebSearch`。`WebFetch` 只用来读已知 URL，不能当搜索引擎。其他 harness 如果自带网页搜索，也优先用下面的 CLI。
 
 - 日常搜索、新闻、时效性查询：先用 `keenable search`。它支持按站点、时间、排除域名过滤，也能 `keenable fetch` 读单页；轻量、快，默认首选。
-- 深度研究、多源综合、实体/列表发现：用 `tvly`（Tavily）。`tvly research` 适合做研究报告，`tvly search` 适合多角度检索；它只有 `search`/`extract`/`crawl`/`map`/`research` 几类，没有专门的实体/清单子命令，找人找公司用它搜，或 `firecrawl find-tools`。
+- 深度研究、多源综合、实体/列表发现：用 `tvly`（Tavily）。`tvly research` 适合做研究报告，`tvly search` 适合多角度检索；它只有 `search`/`extract`/`crawl`/`map`/`research` 几类，没有专门的实体/清单子命令，找人找公司用它搜，或 `firecrawl search`。
 - 批量抓网页、爬整站、批量抽取、JS 重页面：用 `firecrawl`。`scrape` 抓单页（需要浏览器交互的单页按第 26 节走 `ego-browser`），`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`agent` 用 AI 直接抽结构化数据。需要登录的批量抓取用 `firecrawl interact`；单页的登录态操作按第 26 节的优先级来（Orca 内用嵌入式浏览器，其他环境用 `ego-browser`）。
 - 已知确切 URL：可以用 Claude Code 的 `WebFetch`，或者 `keenable fetch`；但要遵守 robots、登录态和隐私边界。
 - 监控网页变化：`keenable monitors` 或 `firecrawl monitor`，按需选。
@@ -1000,7 +1000,7 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 | 常驻会话 | 开几十个，内存只涨不降 | 关闲置；别 resume 超大 transcript |
 | 看资源 | 容器监控高压不准，RSS 重复算共享页 | 以宿主机进程视图为准，结合内存和 swap |
 | 监控工具 | 同时开好几个 | 只开一个，看完就关 |
-| 浏览器 | 临时引入 Playwright 或另起浏览器 | Orca 里用嵌入式浏览器；其他环境默认 `ego-browser`（先跑 `ego-browser nodejs`）；批量抓站/批量交互走 `firecrawl`，单页走浏览器 |
+| 浏览器 | 临时引入 Playwright 或另起浏览器 | Orca 里用嵌入式浏览器；其他环境默认 `ego-browser`（先跑 `ego-browser nodejs -e 'console.log(1)'` 确认运行时）；批量抓站/批量交互走 `firecrawl`，单页走浏览器 |
 | 目录搬家 | 配置目录改软链后相对软链断 | 用绝对路径；迁移后复扫软链 |
 | 后台任务 | 写完就停，不报完成 | 任务说明里要求明确完成/失败信号（Orca worker 发 `worker_done`） |
 | Agent 中断 | API 额度/限流/网络断了，直接当失败或当通过 | 读断点；能续就续；停了带摘要重开；中断不算评审通过 |
