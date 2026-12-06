@@ -5,6 +5,10 @@
 ## [Unreleased]
 
 ### Fixed
+- 第 27 节给了两个不存在的子命令：`tvly entity`/`tvly list` 在 tavily-cli 1.0.2 里没有，`firecrawl extract` 在 1.30.0 里也没有，读者照抄会直接报错。改成实际存在的子命令（`tvly search`、`firecrawl find-tools`、`firecrawl agent`），监控一栏去掉 tvly。
+- 第 6 节「被测命令失败了它照样返回 0」过于绝对：`grep` 无匹配时返回 1，只有匹配到才会把上游失败盖成 0。按 `tail`/`head` 与 `grep` 分开写。
+- `docs/quickstart.md` 的密钥扫描命令补 `-i -a -L`：原写法漏掉全大写、二进制文件和软链目录里的内容（临时夹具实测），并声明它只是初筛。
+- `examples/README.md` 补一条反向误伤：`kubectl delete ... --dry-run=server`、`helm uninstall --dry-run`、`git clean --dry-run` 这些预览写法同样被规则拦截，给出替代做法。
 - 正文开头「Claude Code、Codex、dsh 这些工具都读这一份」把 dsh 说满了：dsh 的 profile 默认不一定注入全文，只在会话里提示文件存在、由模型按需读取（本机 liangshen preset 明写 Instruction FILES are NOT injected）。改成按工具分别说明。
 - `docs/quickstart.md` 的「第 8、9 节」只链到第 8 节，第 9 节「数据库和数据」到不了；拆成两个链接。
 - `examples/README.md` 的两处说法按实测改准：删掉「settings.json 不认自定义顶层键、加 `_说明` 可能让整份配置无效」——2.1.335 实测加自定义键后 deny 照样生效，原说法站不住；「复合命令拆开、去掉包装」补上实测证据（`true && rm -rf X`、`timeout 10 rm -rf X` 均被拦）。

@@ -146,7 +146,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 查端口和 HTTP 记得带超时：macOS/Linux 用 `nc -w`，Windows 用 `Test-NetConnection`；`curl --connect-timeout`、`--max-time` 两边都能用。别把没超时的 `lsof` 或 `Get-NetTCPConnection` 塞进 hook 或高频路径。
 
-验证命令别直接接 `| tail`、`| head`、`| grep` 看结果——你拿到的是管道**末端**命令的退出码，被测命令失败了它照样返回 0。要么 `set -o pipefail`，要么先把输出写进日志、单独取 `$?`，再去 tail 那个日志；PowerShell 看 `$LASTEXITCODE`。报「通过」之前，先确认那个 0 来自被测命令本身。
+验证命令别直接接 `| tail`、`| head`、`| grep` 看结果——你拿到的是管道**末端**命令的退出码：`tail`/`head` 永远是 0，被测命令失败也看不出来；`grep` 无匹配返 1，匹配到就返 0，同样会把上游的失败盖掉。要么 `set -o pipefail`，要么先把输出写进日志、单独取 `$?`，再去 tail 那个日志；PowerShell 看 `$LASTEXITCODE`。报「通过」之前，先确认那个 0 来自被测命令本身。
 
 ---
 
@@ -927,10 +927,10 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 联网优先用 CLI；这套 CLI 可用时别用 Claude Code 自带的 `WebSearch`。`WebFetch` 只用来读已知 URL，不能当搜索引擎。其他 harness 如果自带网页搜索，也优先用下面的 CLI。
 
 - 日常搜索、新闻、时效性查询：先用 `keenable search`。它支持按站点、时间、排除域名过滤，也能 `keenable fetch` 读单页；轻量、快，默认首选。
-- 深度研究、多源综合、实体/列表发现：用 `tvly`（Tavily）。`tvly research` 适合做研究报告，`tvly search` 适合多角度检索，`tvly entity`/`tvly list` 适合找人或公司清单。
-- 批量抓网页、爬整站、批量抽取、JS 重页面：用 `firecrawl`。`scrape` 抓单页（需要浏览器交互的单页按第 26 节走 `ego-browser`），`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`extract` 做结构化抽取。需要登录的批量抓取用 `firecrawl interact`；单页的登录态操作按第 26 节的优先级来（Orca 内用嵌入式浏览器，其他环境用 `ego-browser`）。
+- 深度研究、多源综合、实体/列表发现：用 `tvly`（Tavily）。`tvly research` 适合做研究报告，`tvly search` 适合多角度检索；它只有 `search`/`extract`/`crawl`/`map`/`research` 几类，没有专门的实体/清单子命令，找人找公司用它搜，或 `firecrawl find-tools`。
+- 批量抓网页、爬整站、批量抽取、JS 重页面：用 `firecrawl`。`scrape` 抓单页（需要浏览器交互的单页按第 26 节走 `ego-browser`），`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`agent` 用 AI 直接抽结构化数据。需要登录的批量抓取用 `firecrawl interact`；单页的登录态操作按第 26 节的优先级来（Orca 内用嵌入式浏览器，其他环境用 `ego-browser`）。
 - 已知确切 URL：可以用 Claude Code 的 `WebFetch`，或者 `keenable fetch`；但要遵守 robots、登录态和隐私边界。
-- 监控网页变化：`keenable monitors` 或 `tvly`/`firecrawl` 的 monitor 能力，按需选。
+- 监控网页变化：`keenable monitors` 或 `firecrawl monitor`，按需选。
 - 一个工具失败或限流，就换另一个 CLI；这套 CLI 可用时不要回退到自带 `WebSearch`，也不要用 `WebFetch` 假装搜索。
 - 环境里确实没装这套 CLI，才用当前 harness 自带的搜索：先用 `command -v` 确认没装，装了但失败、限流、没 key 都不算「没有」，那种情况继续换 CLI 或直接报错。回退时说明用了哪个工具、为什么、结果来自哪里；别为了一个任务临时装一套检索栈。
 - 引用外部结论必须带 URL；区分“搜到的”“推断的”“没查到的”。API key 从环境变量读，别写进命令、日志或仓库。
