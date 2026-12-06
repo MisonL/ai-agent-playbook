@@ -6,6 +6,8 @@
 
 ## [v1.2.7] - 2026-12-07
 
+> PR：[#30](https://github.com/MisonL/ai-agent-playbook/pull/30)
+
 本轮全局标准评审（基线 `66fb66b`，CodeRabbit + 两路 Codex）的 4 条修复，另更正一处发布记录。
 
 ### Fixed
@@ -16,6 +18,8 @@
 - v1.2.6 的 tag 说明与发布提交写「11 条修复」，与 PR #29、CHANGELOG 记录的 10 条不一致（tvly/firecrawl 两条子命令按一条计）；已发布的 tag 与提交不移动，以 CHANGELOG 为准。
 
 ## [v1.2.6] - 2026-12-06
+
+> PR：[#29](https://github.com/MisonL/ai-agent-playbook/pull/29)
 
 ### Fixed
 - 复评指出上一轮修复自身写错两处：`examples/README.md` 拿 `kubectl diff` 当删除预览的替代（它比的是应用清单的差异，不是删除预览）；第 6 节说 `tail`/`head`「永远是 0」也不对（参数写错会非 0）。都按实测改准。
