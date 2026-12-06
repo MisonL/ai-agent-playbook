@@ -146,7 +146,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 查端口和 HTTP 记得带超时：macOS/Linux 用 `nc -w`，Windows 用 `Test-NetConnection`；`curl --connect-timeout`、`--max-time` 两边都能用。别把没超时的 `lsof` 或 `Get-NetTCPConnection` 塞进 hook 或高频路径。
 
-验证命令别直接接 `| tail`、`| head`、`| grep` 看结果——你拿到的是管道**末端**命令的退出码：`tail`/`head` 永远是 0，被测命令失败也看不出来；`grep` 无匹配返 1，匹配到就返 0，同样会把上游的失败盖掉。要么 `set -o pipefail`，要么先把输出写进日志、单独取 `$?`，再去 tail 那个日志；PowerShell 看 `$LASTEXITCODE`。报「通过」之前，先确认那个 0 来自被测命令本身。
+验证命令别直接接 `| tail`、`| head`、`| grep` 看结果——你拿到的是管道**末端**命令的退出码：`tail`/`head` 正常读完就是 0，被测命令失败也看不出来（参数写错这类自身错误才会非 0）；`grep` 无匹配返 1，匹配到就返 0，同样会把上游的失败盖掉。要么 `set -o pipefail`，要么先把输出写进日志、单独取 `$?`，再去 tail 那个日志；PowerShell 看 `$LASTEXITCODE`。报「通过」之前，先确认那个 0 来自被测命令本身。
 
 ---
 
