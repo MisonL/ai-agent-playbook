@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Fixed
+- 复评指出上一轮修复自身写错两处：`examples/README.md` 拿 `kubectl diff` 当删除预览的替代（它比的是应用清单的差异，不是删除预览）；第 6 节说 `tail`/`head`「永远是 0」也不对（参数写错会非 0）。都按实测改准。
 - 第 27 节给了两个不存在的子命令：`tvly entity`/`tvly list` 在 tavily-cli 1.0.2 里没有，`firecrawl extract` 在 1.30.0 里也没有，读者照抄会直接报错。改成实际存在的子命令（`tvly search`、`firecrawl find-tools`、`firecrawl agent`），监控一栏去掉 tvly。
 - 第 6 节「被测命令失败了它照样返回 0」过于绝对：`grep` 无匹配时返回 1，只有匹配到才会把上游失败盖成 0。按 `tail`/`head` 与 `grep` 分开写。
 - `docs/quickstart.md` 的密钥扫描命令补 `-i -a -L`：原写法漏掉全大写、二进制文件和软链目录里的内容（临时夹具实测），并声明它只是初筛。
