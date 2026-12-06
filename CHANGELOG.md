@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Changed
+- README「推荐搭配」清单重核（原标注「截至 2026-12-03，本版未重核」）：全部外链返回 200、15 个 GitHub 仓库存在、skill 名与本机环境一致；时效标注改为 2026-12-07，并写明重核范围只到链接与 skill 名，模型 ID 和工具版本仍要自己核。
+
 ## [v1.2.7] - 2026-12-07
 
 > PR：[#30](https://github.com/MisonL/ai-agent-playbook/pull/30)
