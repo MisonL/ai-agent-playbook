@@ -733,7 +733,7 @@ nvm、pyenv、asdf 这些版本管理器的环境要进 PATH。脚本用登录 s
 
 Windows 上只要用 PowerShell，就用 7+ 的 `pwsh`，别用系统自带的 5.1。装最新版：`winget install --id Microsoft.PowerShell --source winget`；装完 `pwsh -v` 或 `$PSVersionTable.PSVersion` 确认。Windows Terminal / VS Code 里给 `pwsh.exe` 建 profile，脚本用 `pwsh -NoProfile -File` 跑；SSH 多的场景仍可以用 Git Bash，两者按场景选。只有老模块强制 5.1 时，才单独用 `powershell.exe`，别把默认终端退回去。
 
-换完验证一下：`pip config list`、`npm config get registry`、`go env GOPROXY`、`cargo -V`、`apt update` 或 `dnf makecache`。镜像可能同步滞后，找不到包先换官方源试；系统源要匹配发行版和版本，别混用。
+换完验证一下：`pip config list`、`npm config get registry`、`go env GOPROXY`、`cargo -V`、`apt update` 或 `dnf makecache`。卸载或替换命令后先 `hash -r`（或开新 shell）再验——bash 的 `command -v`/`type` 会命中已删命令的哈希缓存，照样打印旧路径（Ubuntu 24.04 实测）。镜像可能同步滞后，找不到包先换官方源试；系统源要匹配发行版和版本，别混用。
 
 网络检查带超时。改完 DNS/hosts 要验证实际解析路径，系统解析器可能绕过代理或容器里的 hosts。
 
