@@ -790,7 +790,7 @@ Windows 最容易出两类问题：中文编码和 CRLF。统一原则是：源�
 
 ### 23. SSH 远程
 
-远程开发先想清楚：是跑一条命令、传文件，还是开隧道。能一次跑完就别开交互会话；能用 Orca 的远程运行时（`orca host list`、`orca environment list`，或在 `orca orchestration worker-start` 上加 `--on <server>`）就别自己拼 SSH。
+远程开发先想清楚：是跑一条命令、传文件，还是开隧道。能一次跑完就别开交互会话；能用 Orca 的远程运行时（`orca host list`、`orca environment list`，或在 `orca orchestration worker-start` 上加 `--on <saved-environment>`）就别自己拼 SSH。
 
 连接用 `~/.ssh/config` 里的别名，别在脚本里写死 IP、用户名和端口。密钥交给 ssh agent，别把私钥拷到远程，也别把密码写进脚本。
 
@@ -885,7 +885,7 @@ worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispat
 
 Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连上就给 Orca 的 Connect 提示，别要 token，别绕登录。
 
-把任务交给别的 bot，用 `orca orchestration send --to bot:<name> --subject '…' --body '…'`（按意图加 `--type question|handoff`）。别冒充别的 bot，别在它负责的线程里重复回复。
+把任务交给别的 bot，用 `orca orchestration send --to bot:<name> --subject '…' --body '…'`（按意图加 `--type question` 或 `--type handoff`）。别冒充别的 bot，别在它负责的线程里重复回复。
 
 被 Orca 唤醒的 issue、PR、Slack、Linear 线程，最终消息就是回复。进度、行内评论用 `orca bot reply`（`--text '…'` 正文；`--note path:line:text` 行内评论——在 PR 上用 `--note` 时最终消息不再发出，结论要写进同一次调用的 `--text`），附件只有 Slack 线程能随回复发（`--file <path>`，和文字放在同一次调用），GitHub/Linear 不收附件、给链接；别在同一个地方再用 `gh`、`slack`、`linear` 回一遍，免得双答。
 
