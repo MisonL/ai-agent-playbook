@@ -205,7 +205,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 - 解析真实绝对路径；拒绝 `/`、`$HOME`、盘根、仓库根、工作区外路径。
 - 变量必须非空；`set -u`；路径加引号；`rm --`；`cd "$DIR" || exit 1`。
-- 先 dry-run：`terraform plan`、`kubectl diff` / `--dry-run=server`、`rsync --dry-run`、`docker compose config`、SQL `EXPLAIN` 或事务回滚。
+- 先 dry-run：`terraform plan`、`kubectl diff`（apply/update 前；`apply --prune` 时带上同样的 prune 选项——`--prune`、`--prune-allowlist`、selector，否则被 prune 掉的资源不在 diff 里；`--prune` 会把将被删除的 Secret 原文打印出来，diff 的脱敏只覆盖普通 diff 路径——预览输出别原样贴进日志或 transcript）、`kubectl delete --dry-run=server`（只预览删除请求，不模拟级联回收——ReplicaSet/Pod 等依赖对象先单独确认）、`rsync --dry-run`、`docker compose config`、SQL `EXPLAIN` 或事务回滚。
 - 打印“环境 + 目标 + 影响行数/文件数”，人确认后再跑。
 - agent 模式下禁用 `--force`、`--yes`、`-y`、`--auto-approve`、`--skip-final-snapshot`、`--accept-data-loss`。
 
@@ -289,7 +289,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 要上多路时至少两路：单路 = 一个独立 subagent 或 worker 出报告，作者按下面的「看什么」自己再过一遍，不是作者一个人闷头看完就算。
 
 - 多个只读 subagent，各看一面：用户流程、信息层级、视觉一致性、可访问性、响应式、边界状态。
-- 再用 Orca `orca orchestration worker-start` 起多个 worker（默认 Codex），重点看可实现性、数据/API 是否支持、性能、平台限制、异常和空状态。
+- 再用 Orca `orca orchestration worker-start --spec '…' --agent <agent>` 起多个 worker（默认 Codex），重点看可实现性、数据/API 是否支持、性能、平台限制、异常和空状态。
 - 复杂设计可以再加产品、前端或真实用户；上多路时至少要有上面两路。
 
 每个评审者独立出报告，别互相抄结论。报告写清楚：问题在哪、影响什么、怎么改、什么级别。
@@ -454,7 +454,7 @@ review 期间别强推正在被 review 的分支。非得推，先知会 reviewe
 
 功能开发完，别急着提 PR。先评审，把问题挖出来。小项目或个人原型可以只做单路评审 + 核心自测；多人协作、对外发布或高风险改动再上多路评审。分级和 P0~P2 清零对所有项目都一样，按风险变的只是路数。
 
-要多路时至少两路独立视角：先用多个只读 subagent 分面查，再用 Orca `orca orchestration worker-start` 起多个 worker（默认 Codex）做深度评审。复杂改动按正确性、安全、测试/回归、兼容性/性能分给不同的人看。
+要多路时至少两路独立视角：先用多个只读 subagent 分面查，再用 Orca `orca orchestration worker-start --spec '…' --agent <agent>` 起多个 worker（默认 Codex）做深度评审。复杂改动按正确性、安全、测试/回归、兼容性/性能分给不同的人看。
 
 每个评审者独立出报告，别共享中间结论，免得互相带偏。报告写清楚：问题在哪、影响什么、怎么复现、建议怎么修、什么级别。
 
@@ -639,7 +639,7 @@ spec 体系要全局统筹：维护一个索引（如 `docs/specs/README.md`）�
 
 先说清楚谁负责：谁开的 PR/MR，谁起的任务，谁就要跟到能合并、能交付。别把没验证的东西说成做完了。
 
-代码活优先交给后台任务或 Orca worker。在 Orca 里就用 `orca orchestration worker-start`；harness 自带的子代理默认只读，别让它们直接改代码。先看看有没有人在做，别重复开。任务说明里要写清楚：“结束的时候明确报告完成还是失败”，不能写完就停。
+代码活优先交给后台任务或 Orca worker。在 Orca 里就用 `orca orchestration worker-start --spec '…' --agent <agent>`；harness 自带的子代理默认只读，别让它们直接改代码。先看看有没有人在做，别重复开。任务说明里要写清楚：“结束的时候明确报告完成还是失败”，不能写完就停。
 
 worker 的 spec 里单列一条：最后动作必须是 `worker_done`，把结论放进去；写完就停算不合格。交付后先看 dispatch 是否 closed；没 closed 但转录里已有结论，就让它原样发回，不要重做。spec 还要给预算：每项只用一个探针，不反复读同一文件；核不完写“未核 + 原因”。
 
