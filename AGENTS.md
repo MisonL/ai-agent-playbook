@@ -683,7 +683,7 @@ subagent/worker 可能因为 API 渠道（额度、限流、5xx、超时、网�
 
 排查问题时只开一个系统监控工具，看完就关。开好几个监控器，本身就在制造负载。
 
-进程不对劲先看状态：Unix 看 R/S/U/Z（R/S 能杀；U 是在等内核 I/O，杀不掉就等 I/O 或查挂载；Z 是僵尸，只能让父进程回收）；Windows 看 Running/Suspended/Not Responding，别硬杀系统进程。
+进程不对劲先看状态：Unix 看 R/S/D/U/Z（R/S 能杀；等内核 I/O 的是 Linux 的 D、macOS 的 U，杀不掉就等 I/O 或查挂载；Z 是僵尸，只能让父进程回收）；Windows 看 Running/Suspended/Not Responding，别硬杀系统进程。
 
 ### 20. 常驻会话和定时任务
 
@@ -1044,7 +1044,7 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 | CLI 升级 | 非 TTY update 静默失败；安装脚本被挡 | 伪终端或包管理器；升级后 `--version` |
 | 插件调试 | dev load 顶掉线上版本 | 调试用隔离环境，别加载到生产 |
 | DNS/hosts | 改了代理/容器 hosts 但解析不生效 | 验证实际解析路径 |
-| 进程卡住（Unix） | U 状态杀不掉；僵尸反复 kill | 等 I/O 或查挂载；僵尸找父进程回收 |
+| 进程卡住（Unix） | D（Linux）/U（macOS）状态杀不掉；僵尸反复 kill | 等 I/O 或查挂载；僵尸找父进程回收 |
 
 ### 31. 这份文件怎么维护
 

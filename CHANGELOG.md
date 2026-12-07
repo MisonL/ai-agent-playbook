@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Fixed
+- 第 19 节与 §30 表格的进程状态写法是 BSD 口径：`ps` 里等内核 I/O 的状态 Linux 是 **D**、macOS 才是 **U**（两台真机 man ps 核对：Ubuntu 24.04 的状态集只有 D/I/R/S，macOS 15 用 U）。改成「R/S/D/U/Z」并分别注明，Linux 读者不会再去找不到的 U 状态。
 - 第 22 节「在 7.3+ 开 `$PSNativeCommandUseErrorActionPreference = $true`」不完整：单独开它、`$ErrorActionPreference` 仍为默认 Continue 时，原生命令失败只记一条错误、**不会 throw**（try/catch 抓不到），要同时设 `$ErrorActionPreference = 'Stop'`；且该偏好在 7.3 是实验特性，须先 `Enable-ExperimentalFeature` 并重开会话（7.4 起转正），版本前提改为 7.4+。Windows 10 真机实测（pwsh 7.5.4）+ 官方 7.3/7.4 文档。
 
 ## [v1.2.8] - 2026-12-07
