@@ -821,7 +821,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 长任务用 `tmux`/`screen` 或 `nohup` 加日志，别靠一个 SSH 会话挂着；断开后要能查日志和退出码。
 
-隧道（`ssh -L`/`-R`）只开需要的，用完就关；别把内网服务暴露到公网，别长期挂后台。
+隧道（`ssh -L <本地端口>:<主机>:<主机端口>` / `ssh -R <远程端口>:<主机>:<主机端口>`）只开需要的，用完就关；别把内网服务暴露到公网，别长期挂后台。
 
 共享远程主机上，先看 `who`/`uptime`，别杀别人的进程、别重启、别跑满 CPU/内存；重活限并发。
 
@@ -875,7 +875,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了就带原 spec 和断点摘要重开。不要因为一次额度、限流或网络错误就判定任务失败。
 
-调试插件别在开发目录里 `plugin dev load`/`reload`（包括 `--approve` 批准）；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 unload 再 load 生产目录。
+调试插件别在开发目录里 `orca plugin dev load <目录>`/`reload`（包括 `--approve` 批准）；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 `orca plugin dev unload <目录>` 再 `orca plugin dev load <生产目录>`。
 
 任务和承诺用 `orca bot item` 建 item、更新状态、记结论。需要用户拍板就设 needs-you，把问题和选项写清楚，别把决定埋在聊天里。
 
