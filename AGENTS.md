@@ -790,7 +790,7 @@ Windows 最容易出两类问题：中文编码和 CRLF。统一原则是：源�
 
 ### 23. SSH 远程
 
-远程开发先想清楚：是跑一条命令、传文件，还是开隧道。能一次跑完就别开交互会话；能用 Orca 的远程运行时（`orca host list`、`orca environment list`，或在 `orca orchestration worker-start` 上加 `--on <saved-environment>`）就别自己拼 SSH。
+远程开发先想清楚：是跑一条命令、传文件，还是开隧道。能一次跑完就别开交互会话；能用 Orca 的远程运行时（`orca host list`、`orca environment list`，或在 `orca orchestration worker-start` 上加 `--on <saved-environment>`，远端要选已有工作区或 `--worktree new-child --repo id:<远端仓库-id>`，远端 `current` 无效）就别自己拼 SSH。
 
 连接用 `~/.ssh/config` 里的别名，别在脚本里写死 IP、用户名和端口。密钥交给 ssh agent，别把私钥拷到远程，也别把密码写进脚本。
 
@@ -873,7 +873,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo id:<repo-id>`（`--repo` 要精确的仓库选择器 `id:`/`name:`/`path:`，不接受项目名；同项目就地起省掉它）。先看有没有人在做，别重复开。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
 
-worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了就带原 spec 和断点摘要重开。不要因为一次额度、限流或网络错误就判定任务失败。
+worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了，确认退出且失败原因已变化后，用 `orca orchestration worker-start --task <task_id> --retry-of <dispatch_id> --worktree <placement> --agent <agent>` 重试原任务——直接拿原 spec 再开是一个新任务，原任务不结算，依赖它的步骤会一直卡着；原因没变（如主机不可达）就报告，别重试。不要因为一次额度、限流或网络错误就判定任务失败。
 
 调试插件别在开发目录里 `orca plugin dev load <目录>`/`reload`（包括 `--approve` 批准）；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 `orca plugin dev unload <目录>` 再 `orca plugin dev load <生产目录>`。
 
