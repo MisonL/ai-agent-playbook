@@ -815,7 +815,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 自动化命令加超时，例如 `ssh -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 host 'cmd'`；别让一条 SSH 卡住整个流程。
 
-传文件先用 `rsync --dry-run` 看清单，确认再跑；排除 `.git`、`node_modules`、缓存、构建产物和密钥；覆盖远程配置前先备份。
+传文件先用 `rsync -av --dry-run -- <源> <目标>` 看清单，确认再跑；排除 `.git`、`node_modules`、缓存、构建产物和密钥；覆盖远程配置前先备份。
 
 远程跑构建/测试用独立工作目录，别在别人的目录或生产目录里跑；跑完清理临时文件、进程和端口。
 
@@ -871,9 +871,9 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 终端用 `orca terminal` 读、等、发，别另起 ad-hoc PTY，也别靠猜判断终端状态。聊天/agent 会话用 `orca agent`（list/show/read/send/wait），带监管的 worker 用 `orca orchestration worker-start`；这三个别混。
 
-代码任务用 `orca orchestration worker-start` 在独立工作区起 worker。先看有没有人在做，别重复开。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
+代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo <project>`。先看有没有人在做，别重复开。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
 
-worker 因 API 渠道中断时，先用 `orca orchestration worker-read` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了就带原 spec 和断点摘要重开。不要因为一次额度、限流或网络错误就判定任务失败。
+worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了就带原 spec 和断点摘要重开。不要因为一次额度、限流或网络错误就判定任务失败。
 
 调试插件别在开发目录里 `plugin dev load`/`reload`（包括 `--approve` 批准）；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 unload 再 load 生产目录。
 
@@ -887,7 +887,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 把任务交给别的 bot，用 `orca orchestration send --to bot:<name> --subject '…' --body '…'`（按意图加 `--type question|handoff`）。别冒充别的 bot，别在它负责的线程里重复回复。
 
-被 Orca 唤醒的 issue、PR、Slack、Linear 线程，最终消息就是回复。进度、附件、行内评论用 `orca bot reply`，别在同一个地方再用 `gh`、`slack`、`linear` 回一遍，免得双答。
+被 Orca 唤醒的 issue、PR、Slack、Linear 线程，最终消息就是回复。进度、附件、行内评论用 `orca bot reply`（`--text '…'` 正文，附件加 `--file <path>`，行内评论加 `--note path:line:text`），别在同一个地方再用 `gh`、`slack`、`linear` 回一遍，免得双答。
 
 在 Orca 里验证本地或外部页面，优先用 Orca 的嵌入式浏览器。需要登录态就用用户已经登录的上下文。
 
