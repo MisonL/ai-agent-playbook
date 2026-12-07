@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- 第 22 节「在 7.3+ 开 `$PSNativeCommandUseErrorActionPreference = $true`」不完整：单独开它、`$ErrorActionPreference` 仍为默认 Continue 时，原生命令失败只记一条错误、**不会 throw**（try/catch 抓不到）；要同时设 `$ErrorActionPreference = 'Stop'`。按真机实测改写（pwsh 7.5.4，Windows 10 172.16.84.251）。
+
 ## [v1.2.8] - 2026-12-07
 
 > PR：[#34](https://github.com/MisonL/ai-agent-playbook/pull/34)
