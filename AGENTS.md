@@ -683,7 +683,7 @@ subagent/worker 可能因为 API 渠道（额度、限流、5xx、超时、网�
 
 排查问题时只开一个系统监控工具，看完就关。开好几个监控器，本身就在制造负载。
 
-进程不对劲先看状态：Unix 看 R/S/D/U/Z（R/S 能杀；等内核 I/O 的是 Linux 的 D、macOS 的 U，杀不掉就等 I/O 或查挂载；Z 是僵尸，只能让父进程回收）；Windows 看 Running/Suspended/Not Responding，别硬杀系统进程。
+进程不对劲先看状态：Unix 看 R/S/D/U/Z（R/S 能杀；不可中断等待 Linux 是 D、macOS 是 U，D 按 man ps 是「usually IO」，也可能不是 I/O，多数杀不掉，先看它在等什么（`/proc/<pid>/wchan`、挂载），少数 TASK_KILLABLE 的能响应 SIGKILL（内核 sched.h）；Z 是僵尸，只能让父进程回收）；Windows 看 Running/Suspended/Not Responding，别硬杀系统进程。
 
 ### 20. 常驻会话和定时任务
 
@@ -760,7 +760,7 @@ Windows 上只要用 PowerShell，就用 7+ 的 `pwsh`，别用系统自带的 5
 #### PowerShell 常见坑
 
 - `powershell` 是 Windows PowerShell 5.1，`pwsh` 才是 7+；别混着用，脚本开头用 `#Requires -Version 7.0` 或检查 `$PSVersionTable.PSVersion`。
-- 原生命令（exe）返回非零退出码不会自动抛异常；要检查 `$LASTEXITCODE`，或者在 7.4+ 同时设 `$PSNativeCommandUseErrorActionPreference = $true` 和 `$ErrorActionPreference = 'Stop'`（只开前者、`$ErrorActionPreference` 还是默认 Continue 时仍不会 throw，只记一条错误；7.3 里该偏好是实验特性，要先 `Enable-ExperimentalFeature` 并重开会话。pwsh 7.5.4 实测，7.3 按官方文档）。
+- 原生命令（exe）返回非零退出码不会自动抛异常；要检查 `$LASTEXITCODE`，或者在 7.4+ 同时设 `$PSNativeCommandUseErrorActionPreference = $true` 和 `$ErrorActionPreference = 'Stop'`（只开前者、`$ErrorActionPreference` 还是默认 Continue 时仍不会 throw，只记一条错误；7.3 里该偏好是实验特性，要先 `Enable-ExperimentalFeature` 并重开会话。pwsh 7.5.4 实测，7.3 按官方文档）。注意个别命令非零码表示成功：robocopy 返回 1 就是已复制文件（真机实测 1→0），这类命令按它自己的退出码规则判断，必要时在局部作用域设 `$PSNativeCommandUseErrorActionPreference = $false` 再跑，别全局一刀切。
 - `$ErrorActionPreference = 'Stop'` 主要管 cmdlet；原生命令还是要看退出码，try/catch 里别只看异常。
 - `2>&1 | Tee-Object` 容易把输出和错误搅在一起，甚至吞掉；要记录就分开重定向，或者用 `Start-Transcript`。
 - `curl`/`wget` 在 5.1 里可能是 `Invoke-WebRequest` 的别名，不是真的 curl；要用真 curl 就写 `curl.exe`。
@@ -781,7 +781,7 @@ Windows 最容易出两类问题：中文编码和 CRLF。统一原则是：源�
 - Python 设 `PYTHONUTF8=1` 或 `python -X utf8`；`open()` 显式 `encoding="utf-8"`；`subprocess` 用 `text=True, encoding="utf-8"`，别靠系统默认。CSV 要给 Excel 打开就用 `utf-8-sig`。
 - Node 读文件显式 `"utf8"`；遇到 GBK 文件用 `iconv-lite` 转，不要硬猜。
 - Git 用 `.gitattributes` 固定换行：`* text=auto`、`*.sh text eol=lf`、`*.bat text eol=crlf`、`*.cmd text eol=crlf`、二进制文件标 `binary`；`core.autocrlf` 是每台机器的本地设置，不能当团队规范。
-- shell 脚本、Docker entrypoint、CI 脚本必须是 LF；CRLF 会报 `bad interpreter: /bin/bash^M`。用 `dos2unix` 或编辑器转换，别用老记事本存 `.sh`。
+- shell 脚本、Docker entrypoint、CI 脚本必须是 LF；CRLF 会报 `bad interpreter: /bin/bash^M`（macOS zsh 5.9 实测；bash 5.2 起措辞改为 `cannot execute: required file not found`，Ubuntu 24.04 实测）。用 `dos2unix`（可能要另装）或编辑器转换，别用老记事本存 `.sh`。
 - 代码、配置、JSON 不要 UTF-8 BOM；BOM 会让 shell、JSON 解析、某些 CLI 出错。只有 Excel 打开的 CSV 需要 BOM。
 - 中文文件名：`git config core.quotepath false` 让 diff 正常显示；PowerShell 用 `-LiteralPath`，路径加引号；不要反复转编码。
 - 在 Windows 上至少测一遍：中文文件名读写、CSV 用 Excel 打开、`.sh` 能执行、`git diff` 中文正常。
@@ -1044,7 +1044,7 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 | CLI 升级 | 非 TTY update 静默失败；安装脚本被挡 | 伪终端或包管理器；升级后 `--version` |
 | 插件调试 | dev load 顶掉线上版本 | 调试用隔离环境，别加载到生产 |
 | DNS/hosts | 改了代理/容器 hosts 但解析不生效 | 验证实际解析路径 |
-| 进程卡住（Unix） | D（Linux）/U（macOS）状态杀不掉；僵尸反复 kill | 等 I/O 或查挂载；僵尸找父进程回收 |
+| 进程卡住（Unix） | D（Linux）/U（macOS）多数杀不掉；僵尸反复 kill | 先查等待点（`/proc/<pid>/wchan`、挂载）；僵尸找父进程回收 |
 
 ### 31. 这份文件怎么维护
 
