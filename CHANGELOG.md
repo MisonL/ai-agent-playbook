@@ -5,7 +5,7 @@
 ## [Unreleased]
 
 ### Fixed
-- 第 22 节「在 7.3+ 开 `$PSNativeCommandUseErrorActionPreference = $true`」不完整：单独开它、`$ErrorActionPreference` 仍为默认 Continue 时，原生命令失败只记一条错误、**不会 throw**（try/catch 抓不到）；要同时设 `$ErrorActionPreference = 'Stop'`。按真机实测改写（pwsh 7.5.4，Windows 10 172.16.84.251）。
+- 第 22 节「在 7.3+ 开 `$PSNativeCommandUseErrorActionPreference = $true`」不完整：单独开它、`$ErrorActionPreference` 仍为默认 Continue 时，原生命令失败只记一条错误、**不会 throw**（try/catch 抓不到），要同时设 `$ErrorActionPreference = 'Stop'`；且该偏好在 7.3 是实验特性，须先 `Enable-ExperimentalFeature` 并重开会话（7.4 起转正），版本前提改为 7.4+。Windows 10 真机实测（pwsh 7.5.4）+ 官方 7.3/7.4 文档。
 
 ## [v1.2.8] - 2026-12-07
 
