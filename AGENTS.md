@@ -195,7 +195,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 - 文件：`rm -rf`、`find ... -delete`、`xargs rm -rf`、`git clean -fdx`、`rsync --delete`、`dd`、`mkfs`、`chmod -R 777`、`chown -R`。
 - Git：`git reset --hard && git clean -fdx`、`git push --force`、`git worktree remove --force`。
 - Docker：`docker compose down -v`、`docker volume prune`、`docker system prune -a --volumes`、`docker rm -f` 后删卷。
-- 数据库：`DROP DATABASE/TABLE`、`TRUNCATE`、无 `WHERE` 的 `DELETE/UPDATE`、`prisma migrate reset`、`prisma db push --force-reset`、`drizzle-kit push --force`、`flyway clean`、`rails db:drop`、`python manage.py flush`、`redis-cli FLUSHALL`、`mongosh db.dropDatabase()`。
+- 数据库：`DROP DATABASE/TABLE`、`TRUNCATE`、无 `WHERE` 的 `DELETE/UPDATE`、`prisma migrate reset`、`prisma db push --force-reset`、`drizzle-kit push --force`、`flyway clean`、`rails db:drop`、`python manage.py flush`、`redis-cli FLUSHALL`、`mongosh --eval 'db.dropDatabase()'`。
 - 云/IaC：`terraform destroy`、`terraform apply -destroy`、`kubectl delete namespace/pvc`、`aws rds delete-db-instance --skip-final-snapshot`、`aws s3 rb --force`、`gcloud sql instances delete`、`helm uninstall`。
 - PowerShell：`Remove-Item -Recurse -Force` 指向变量、用户目录或盘根。
 
