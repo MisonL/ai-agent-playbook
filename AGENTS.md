@@ -790,7 +790,7 @@ Windows 最容易出两类问题：中文编码和 CRLF。统一原则是：源�
 
 ### 23. SSH 远程
 
-远程开发先想清楚：是跑一条命令、传文件，还是开隧道。能一次跑完就别开交互会话；能用 Orca 的远程运行时（`orca host list`、`orca environment list`、`worker-start --on <server>`）就别自己拼 SSH。
+远程开发先想清楚：是跑一条命令、传文件，还是开隧道。能一次跑完就别开交互会话；能用 Orca 的远程运行时（`orca host list`、`orca environment list`，或在 `orca orchestration worker-start` 上加 `--on <server>`）就别自己拼 SSH。
 
 连接用 `~/.ssh/config` 里的别名，别在脚本里写死 IP、用户名和端口。密钥交给 ssh agent，别把私钥拷到远程，也别把密码写进脚本。
 
@@ -873,7 +873,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 代码任务用 `orca orchestration worker-start` 在独立工作区起 worker。先看有没有人在做，别重复开。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
 
-worker 因 API 渠道中断时，先用 `orca orchestration worker-read` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id>` 让它从断点继续；已经停了就带原 spec 和断点摘要重开。不要因为一次额度、限流或网络错误就判定任务失败。
+worker 因 API 渠道中断时，先用 `orca orchestration worker-read` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了就带原 spec 和断点摘要重开。不要因为一次额度、限流或网络错误就判定任务失败。
 
 调试插件别在开发目录里 `plugin dev load`/`reload`（包括 `--approve` 批准）；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 unload 再 load 生产目录。
 
@@ -885,7 +885,7 @@ worker 因 API 渠道中断时，先用 `orca orchestration worker-read` 看最�
 
 Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连上就给 Orca 的 Connect 提示，别要 token，别绕登录。
 
-把任务交给别的 bot，用 `orca orchestration send --to bot:<name>`。别冒充别的 bot，别在它负责的线程里重复回复。
+把任务交给别的 bot，用 `orca orchestration send --to bot:<name> --subject '…' --body '…'`（按意图加 `--type question|handoff`）。别冒充别的 bot，别在它负责的线程里重复回复。
 
 被 Orca 唤醒的 issue、PR、Slack、Linear 线程，最终消息就是回复。进度、附件、行内评论用 `orca bot reply`，别在同一个地方再用 `gh`、`slack`、`linear` 回一遍，免得双答。
 
