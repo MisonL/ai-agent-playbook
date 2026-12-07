@@ -865,7 +865,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 `--help` 不一定列全。比如 `orca bot item` 能用，但 `bot --help` 里没有；拿不准就直接试子命令的 `--help`，或者看 `orca skills get orca-cli`。
 
-工作区用 `orca worktree` 管（列表、创建、切换、激活），别手工 `git worktree add` 绕过 Orca 的书签、终端和清理逻辑。
+工作区用 `orca worktree` 管（`list`、`create`、`activate`、`rm` 等；没有 `switch`，切换终端标签用 `orca terminal switch`），别手工 `git worktree add` 绕过 Orca 的书签、终端和清理逻辑。
 
 仓库和项目用 `orca repo list`、`orca project list` 看，别自己猜路径。
 
