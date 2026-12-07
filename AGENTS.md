@@ -873,7 +873,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo id:<repo-id>`（`--repo` 要精确的仓库选择器 `id:`/`name:`/`path:`，不接受项目名；同项目就地起省掉它）。先看有没有人在做，别重复开。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
 
-worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了，确认退出且失败原因已变化后，用 `orca orchestration worker-start --task <task_id> --retry-of <dispatch_id> --worktree <placement> --agent <agent>` 重试原任务——直接拿原 spec 再开是一个新任务，原任务不结算，依赖它的步骤会一直卡着；原因没变（如主机不可达）就报告，别重试。不要因为一次额度、限流或网络错误就判定任务失败。
+worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了，确认退出且失败原因已变化后，用 `orca orchestration worker-start --task <task_id> --retry-of <dispatch_id> --worktree <placement> --agent <agent>` 重试原任务（放置不会继承：原来在配对服务器上就加 `--on <saved-environment>`，本地重试用 `--environment local` 钉住本机，新建工作区再加对的 `--repo`）——直接拿原 spec 再开是一个新任务，原任务不结算，依赖它的步骤会一直卡着；原因没变（如主机不可达）就报告，别重试。不要因为一次额度、限流或网络错误就判定任务失败。
 
 调试插件别在开发目录里 `orca plugin dev load <目录>`/`reload`（包括 `--approve` 批准）；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 `orca plugin dev unload <目录>` 再 `orca plugin dev load <生产目录>`。
 
