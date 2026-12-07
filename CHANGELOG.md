@@ -5,10 +5,10 @@
 ## [Unreleased]
 
 ### Fixed
-- 第 19 节与 §30 表格的进程状态写法是 BSD 口径：`ps` 里不可中断等待 Linux 是 **D**、macOS 才是 **U**（两台真机 man ps 核对：Linux 侧 D 的描述是「usually IO」，完整字母表另有 T/t/W/Z/X 等，没有 U；macOS 15 用 U）。改成「R/S/D/U/Z」并分别注明；D 补充「可能不是 I/O，先查等待点；TASK_KILLABLE 例外可被 SIGKILL（内核 sched.h）」，Linux 读者不会再去找不到的 U 状态。
+- 第 19 节与 §30 表格的进程状态写法是 BSD 口径：`ps` 里不可中断等待 Linux 是 **D**、macOS 才是 **U**（两台真机 man ps 核对：Linux 侧 D 的描述是「usually IO」，完整字母表另有 T/t/W/Z/X 等，没有 U；macOS 15 用 U）。改成「R/S/D/U/Z」并分别注明；D 补充「可能不是 I/O，先查等待点（Linux 看 `/proc/<pid>/wchan`，macOS 没有 `/proc`、用 `sample`）；TASK_KILLABLE 例外可被 SIGKILL（内核 sched.h）」，Linux 读者不会再去找不到的 U 状态。
 - 第 22 节「在 7.3+ 开 `$PSNativeCommandUseErrorActionPreference = $true`」不完整：单独开它、`$ErrorActionPreference` 仍为默认 Continue 时，原生命令失败只记一条错误、**不会 throw**（try/catch 抓不到），要同时设 `$ErrorActionPreference = 'Stop'`；且该偏好在 7.3 是实验特性，须先 `Enable-ExperimentalFeature` 并重开会话（7.4 起转正），版本前提改为 7.4+。Windows 10 真机实测（pwsh 7.5.4）+ 官方 7.3/7.4 文档。
 - 第 22 节补 robocopy 一类例外：原生命令并非一律以非零码表示失败——robocopy 返回 1 表示已成功复制文件（真机实测：有复制 1、无变化 0）。照原文全局开 `$PSNativeCommandUseErrorActionPreference` + `$ErrorActionPreference='Stop'` 会让成功路径抛终止性错误；这类命令按自身退出码规则判断，必要时局部把该偏好设回 `$false`。
-- 第 22 节的 CRLF 报错只引了老措辞：`bad interpreter: /bin/bash^M` 是 macOS zsh 5.9 的表现；bash 5.2 起（Ubuntu 24.04 实测）同一故障报 `cannot execute: required file not found`。两种都列出，并注明 `dos2unix` 可能要另装（Ubuntu 24.04 默认没有）。
+- 第 22 节的 CRLF 报错只引了老措辞：`bad interpreter: /bin/bash^M` 是 macOS zsh 5.9 的表现；bash 5.2 一度报 `cannot execute: required file not found`（Ubuntu 24.04 的 5.2.21 实测），bash 5.3 起又恢复 `bad interpreter`（bash CHANGES 5.3-alpha）。两种都列出，并注明 `dos2unix` 可能要另装（Ubuntu 24.04 默认没有）。
 
 ## [v1.2.8] - 2026-12-07
 
