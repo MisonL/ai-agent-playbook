@@ -10,6 +10,7 @@
 - 第 22 节补 robocopy 一类例外：原生命令并非一律以非零码表示失败——robocopy 返回 1 表示已成功复制文件（真机实测：有复制 1、无变化 0）。照原文全局开 `$PSNativeCommandUseErrorActionPreference` + `$ErrorActionPreference='Stop'` 会让成功路径抛终止性错误；这类命令按自身退出码规则判断，必要时局部把该偏好设回 `$false`。
 - 第 22 节的 CRLF 报错只引了老措辞：`bad interpreter: /bin/bash^M` 是 macOS zsh 5.9 的表现；bash 5.2 一度报 `cannot execute: required file not found`（Ubuntu 24.04 的 5.2.21 实测），bash 5.3 起又恢复 `bad interpreter`（bash CHANGES 5.3-alpha）。两种都列出，并注明 `dos2unix` 可能要另装（Ubuntu 24.04 默认没有；apt 装好后 `dos2unix` 转换即修复，实测后已卸载清场）。
 - 第 21 节补一个验证陷阱：卸载或替换命令后，bash 的 `command -v`/`type` 会命中哈希缓存，对已删命令照样打印旧路径（Ubuntu 24.04 实测：`command -v` 仍出旧路径、`type` 显示 hashed，`hash -r` 后才消失）；要先 `hash -r` 或开新 shell 再验。
+- 第 8 节「默认拒绝的命令」有三个名字敲不出来：`django flush`、`redis FLUSHALL`、`mongo dropDatabase` 改成可直接照抄的 `python manage.py flush`、`redis-cli FLUSHALL`、`mongosh db.dropDatabase()`。按客户端真名核对（Redis 7.4.12 的 `redis-cli COMMAND INFO flushall` 实测返回该命令、MongoDB 官方文档的方法名 `db.dropDatabase()`、Django 官方管理命令 `flush`），并与 `examples/claude-code-deny.json` 已有拦截项对齐——正文写 `redis` 时，照抄出来的 deny 清单拦不到真正的 `redis-cli FLUSHALL`。
 
 ## [v1.2.8] - 2026-12-07
 
