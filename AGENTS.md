@@ -887,7 +887,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 把任务交给别的 bot，用 `orca orchestration send --to bot:<name> --subject '…' --body '…'`（按意图加 `--type question|handoff`）。别冒充别的 bot，别在它负责的线程里重复回复。
 
-被 Orca 唤醒的 issue、PR、Slack、Linear 线程，最终消息就是回复。进度、附件、行内评论用 `orca bot reply`（`--text '…'` 正文，附件加 `--file <path>`，行内评论加 `--note path:line:text`），别在同一个地方再用 `gh`、`slack`、`linear` 回一遍，免得双答。
+被 Orca 唤醒的 issue、PR、Slack、Linear 线程，最终消息就是回复。进度、行内评论用 `orca bot reply`（`--text '…'` 正文；`--note path:line:text` 行内评论——在 PR 上用 `--note` 时最终消息不再发出，结论要写进同一次调用的 `--text`），附件只有 Slack 线程能随回复发（`--file <path>`，和文字放在同一次调用），GitHub/Linear 不收附件、给链接；别在同一个地方再用 `gh`、`slack`、`linear` 回一遍，免得双答。
 
 在 Orca 里验证本地或外部页面，优先用 Orca 的嵌入式浏览器。需要登录态就用用户已经登录的上下文。
 
