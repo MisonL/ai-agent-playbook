@@ -7,6 +7,9 @@
 ### Changed
 - README「推荐搭配」清单重核（原标注「截至 2026-12-03，本版未重核」）：全部外链返回 200、15 个 GitHub 仓库存在、skill 名与本机环境一致；时效标注改为 2026-12-07，并写明重核范围只到链接与 skill 名，模型 ID 和工具版本仍要自己核。
 
+### Fixed
+- 第 25 节说 `orca worktree` 能「切换」：该命令组的子命令是 list/show/activate/current/create/set/rm/ps，没有 switch（`worktree switch` 实测 Unknown command，1.4.291）。改为 `list`、`create`、`activate`、`rm` 等，并注明切终端标签是 `orca terminal switch`。同节其余命令逐条核过均存在（`terminal` read/wait/send、`agent` list/show/read/send/wait、`project list`、`automations trigger-options`、`worker-stop`/`worker-release`、`host list`、`environment list`；「`bot --help` 不列 `item`」的断言仍成立）。
+
 ## [v1.2.7] - 2026-12-07
 
 > PR：[#30](https://github.com/MisonL/ai-agent-playbook/pull/30)
