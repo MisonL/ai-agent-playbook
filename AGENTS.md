@@ -760,7 +760,7 @@ Windows 上只要用 PowerShell，就用 7+ 的 `pwsh`，别用系统自带的 5
 #### PowerShell 常见坑
 
 - `powershell` 是 Windows PowerShell 5.1，`pwsh` 才是 7+；别混着用，脚本开头用 `#Requires -Version 7.0` 或检查 `$PSVersionTable.PSVersion`。
-- 原生命令（exe）返回非零退出码不会自动抛异常；要检查 `$LASTEXITCODE`，或者在 7.3+ 同时设 `$PSNativeCommandUseErrorActionPreference = $true` 和 `$ErrorActionPreference = 'Stop'`（只开前者、`$ErrorActionPreference` 还是默认 Continue 时仍不会 throw，只记一条错误；pwsh 7.5.4 实测）。
+- 原生命令（exe）返回非零退出码不会自动抛异常；要检查 `$LASTEXITCODE`，或者在 7.4+ 同时设 `$PSNativeCommandUseErrorActionPreference = $true` 和 `$ErrorActionPreference = 'Stop'`（只开前者、`$ErrorActionPreference` 还是默认 Continue 时仍不会 throw，只记一条错误；7.3 里该偏好是实验特性，要先 `Enable-ExperimentalFeature` 并重开会话。pwsh 7.5.4 实测，7.3 按官方文档）。
 - `$ErrorActionPreference = 'Stop'` 主要管 cmdlet；原生命令还是要看退出码，try/catch 里别只看异常。
 - `2>&1 | Tee-Object` 容易把输出和错误搅在一起，甚至吞掉；要记录就分开重定向，或者用 `Start-Transcript`。
 - `curl`/`wget` 在 5.1 里可能是 `Invoke-WebRequest` 的别名，不是真的 curl；要用真 curl 就写 `curl.exe`。
