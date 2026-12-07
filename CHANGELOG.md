@@ -15,6 +15,7 @@
 - 同轮补审核出同类缺口并修（4 条）：§25 `worker-read` 补必填 `--dispatch <dispatch_id>`（裸跑报 `Missing required --dispatch`）；§25 `worker-start` 动作句补最小参数 `--spec '…' --agent <agent>`，新建独立工作区加 `--worktree new-child --repo <project>`（裸跑报 `Missing --task or --spec`）；§23 `rsync --dry-run` 补成 `rsync -av --dry-run -- <源> <目标>`（裸跑只回 usage，补全后本机实测能列出待传清单）；§25 `bot reply` 标明载荷 `--text`/`--file`/`--note`（裸跑报「Give --text, --file, --card-file or --react」）。均为本机 Orca 1.4.293 / rsync 实测。
 - 第 25 节 `bot reply` 的载荷说明按 Orca 源码（v1.4.293 `src/cli/specs/bot.ts`）补平台差异：PR 上每条 `--note` 作为行内评审发出、`--text` 是评审正文，且**最终消息不再发出**——结论必须写进同一次调用的 `--text`，只留在最终消息里会到不了 PR；`--file` 只在唤醒你的 Slack 线程可用（GitHub/Linear 不收附件，给链接）。
 - 第 23/25 节两处占位符按 CLI 契约收紧：`worker-start --on` 的占位符改为 `<saved-environment>`（`--help` Usage 与 Notes：值是 saved environment selector，取值来自 `orca environment list`，不是 host/server 名）；`--type` 的两种取值分开写成 `--type question` 或 `--type handoff`，不再给 `question|handoff`——裸 `|` 在 shell 里是管道，整行照抄会被拆成两条命令。
+- 第 25 节两处按 Orca 1.4.293 源码/指南修正：`worker-start` 的 `--repo` 必须是精确仓库选择器（`id:`/`name:`/`path:`，源码 `src/cli/specs/orchestration-worker-specs.ts`：「Use exact --repo on the selected server; project/host convenience routing remains on worktree create」），同项目就地起可省；转交 bot 时 `--type` 不能省——不带默认发 `status`，对方不会被唤醒（`skill-guides/orca-cli.md`：「Without --type the mail is status, an update that needs no answer」），`--type handoff` 为默认写法、要答案用 `--type question`。
 
 ## [v1.2.8] - 2026-12-07
 

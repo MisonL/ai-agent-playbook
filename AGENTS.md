@@ -871,7 +871,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 终端用 `orca terminal` 读、等、发，别另起 ad-hoc PTY，也别靠猜判断终端状态。聊天/agent 会话用 `orca agent`（list/show/read/send/wait），带监管的 worker 用 `orca orchestration worker-start`；这三个别混。
 
-代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo <project>`。先看有没有人在做，别重复开。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
+代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo id:<repo-id>`（`--repo` 要精确的仓库选择器 `id:`/`name:`/`path:`，不接受项目名；同项目就地起省掉它）。先看有没有人在做，别重复开。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
 
 worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了就带原 spec 和断点摘要重开。不要因为一次额度、限流或网络错误就判定任务失败。
 
@@ -885,7 +885,7 @@ worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispat
 
 Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连上就给 Orca 的 Connect 提示，别要 token，别绕登录。
 
-把任务交给别的 bot，用 `orca orchestration send --to bot:<name> --subject '…' --body '…'`（按意图加 `--type question` 或 `--type handoff`）。别冒充别的 bot，别在它负责的线程里重复回复。
+把任务交给别的 bot，用 `orca orchestration send --to bot:<name> --subject '…' --body '…' --type handoff`（要答案用 `--type question`；不带 `--type` 默认发 status，对方不会被唤醒）。别冒充别的 bot，别在它负责的线程里重复回复。
 
 被 Orca 唤醒的 issue、PR、Slack、Linear 线程，最终消息就是回复。进度、行内评论用 `orca bot reply`（`--text '…'` 正文；`--note path:line:text` 行内评论——在 PR 上用 `--note` 时最终消息不再发出，结论要写进同一次调用的 `--text`），附件只有 Slack 线程能随回复发（`--file <path>`，和文字放在同一次调用），GitHub/Linear 不收附件、给链接；别在同一个地方再用 `gh`、`slack`、`linear` 回一遍，免得双答。
 
