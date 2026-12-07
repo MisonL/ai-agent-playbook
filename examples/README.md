@@ -16,7 +16,7 @@
 
 **这份清单是绊线，不是边界。** 下面每一条按官方匹配规则逐条核过都能绕过（不是推测），所以别把「配上了」当成「挡住了」：
 
-- **参数换个位置或换个写法**：`rm --recursive --force`、`rm -r -f`、`git clean --force -d -x`、`docker compose down --volumes`、`kubectl delete ns`、`redis-cli -h host FLUSHALL`。
+- **参数换个位置或换个写法**：`rm --recursive --force`、`rm -r -f`、`git clean --force -d -x`、`docker compose down --volumes`、`kubectl delete ns`。`redis-cli -h host FLUSHALL` 这类前置连接参数已由 `Bash(redis-cli * FLUSHALL*)` 覆盖（实测 `-h` 放在子命令前是合法调用、能绕过只匹配 `redis-cli FLUSHALL` 的规则），但同一类写法只挑了常见几种，换个命令或换个选项顺序仍可能绕过。
 - **换个名字调用**：`/bin/rm -rf`、`sh -c '...'`、`git -C repo clean -fdx`。
 - **脚本内部**：`bash deploy.sh` 里做什么，这里看不到。
 - **SQL 语句**：`DROP`/`TRUNCATE`、无 `WHERE` 的 `DELETE`/`UPDATE` 不是命令，配不进这里。
