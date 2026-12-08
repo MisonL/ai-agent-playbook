@@ -5,7 +5,7 @@
 ## [Unreleased]
 
 ### Fixed
-- `docs/quickstart.md` 与 `README.md` 的 Claude Code 用户级加载说明只提了 `~/.claude/CLAUDE.md`：用户级还会加载 `~/.claude/rules/` 下的规则文件（官方 memory 文档「User-level rules」：personal rules in `~/.claude/rules/` apply to every project；同页把 `~/.claude/CLAUDE.md` 与 `~/.claude/rules/` 并称 user-scope memory files），两处改为写清这两个来源，并按目录表述（`rules/` 支持子目录，不写死 `*.md` 通配）；导入写进 `~/.claude/rules/` 下的规则文件同样生效，两处注明 `CLAUDE.md` 是推荐写法。`.agents/` 不会自动读、必须显式 `@` 导入的结论不变。
+- `docs/quickstart.md` 与 `README.md` 的 Claude Code 用户级加载说明只提了 `~/.claude/CLAUDE.md`：用户级还会加载 `~/.claude/rules/` 下的规则文件（官方 memory 文档「User-level rules」：personal rules in `~/.claude/rules/` apply to every project；同页把 `~/.claude/CLAUDE.md` 与 `~/.claude/rules/` 并称 user-scope memory files），两处改为写清这两个来源，并按目录表述（`rules/` 支持子目录，不写死 `*.md` 通配）；导入写进 `~/.claude/rules/` 下不带 `paths` 的 `.md` 规则文件同样生效，两处注明 `CLAUDE.md` 是推荐写法。`.agents/` 不会自动读、必须显式 `@` 导入的结论不变。
 
 ## [v1.2.9] - 2026-12-08
 
