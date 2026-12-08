@@ -144,7 +144,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 真数据库、网络、浏览器、外部渠道，要分清楚是离线验证、隔离环境验证，还是真渠道验收。Fake 和 Stub 不能代替真契约。
 
-查端口和 HTTP 记得带超时：macOS/Linux 用 `nc -w`，Windows 用 `Test-NetConnection`；`curl --connect-timeout`、`--max-time` 两边都能用。别把没超时的 `lsof` 或 `Get-NetTCPConnection` 塞进 hook 或高频路径。
+查端口和 HTTP 记得带超时：macOS/Linux 用 `nc -w`，Windows 用 `Test-NetConnection`；`curl --connect-timeout`、`--max-time` 两边都能用（Windows PowerShell 5.1 的 `curl` 是别名，要写 `curl.exe`，见 §22）。别把没超时的 `lsof` 或 `Get-NetTCPConnection` 塞进 hook 或高频路径。
 
 验证命令别直接接 `| tail`、`| head`、`| grep` 看结果——你拿到的是管道**末端**命令的退出码：`tail`/`head` 正常读完就是 0，被测命令失败也看不出来（参数写错这类自身错误才会非 0）；`grep` 无匹配返 1，匹配到就返 0，同样会把上游的失败盖掉。要么 `set -o pipefail`，要么先把输出写进日志、单独取 `$?`，再去 tail 那个日志；PowerShell 看 `$LASTEXITCODE`。报「通过」之前，先确认那个 0 来自被测命令本身。
 
@@ -205,7 +205,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 - 解析真实绝对路径；拒绝 `/`、`$HOME`、盘根、仓库根、工作区外路径。
 - 变量必须非空；`set -u`；路径加引号；`rm --`；`cd "$DIR" || exit 1`。
-- 先 dry-run：`terraform plan`、`kubectl diff`（apply/update 前；`apply --prune` 时带上同样的 prune 选项——`--prune`、`--prune-allowlist`、selector，否则被 prune 掉的资源不在 diff 里；`--prune` 会把将被删除的 Secret 原文打印出来，diff 的脱敏只覆盖普通 diff 路径——预览输出别原样贴进日志或 transcript）、`kubectl delete --dry-run=server`（只预览删除请求，不模拟级联回收——ReplicaSet/Pod 等依赖对象先单独确认）、`rsync --dry-run`、`docker compose config`、SQL `EXPLAIN` 或事务回滚。
+- 先 dry-run：`terraform plan`、`kubectl diff`（apply/update 前；`apply --prune` 时带上同样的 prune 选项——`--prune`、`--prune-allowlist`、selector，否则被 prune 掉的资源不在 diff 里；`--prune` 会把将被删除的 Secret 原文打印出来，diff 的脱敏只覆盖普通 diff 路径——这类预览要在不记录输出的终端里由人跑，或先脱敏再进日志/transcript（§16 要求记录输出，事后别贴不够）；源码对列举 prune 资源失败只打 `pruning failed and could not be evaluated` 警告后继续，看到该警告就停下，拿到完整预览前别 apply；prune 删除同样会级联删掉依赖对象（ReplicaSet/Pod 等），预览不含这些，apply 前先单独确认）、`kubectl delete --dry-run=server`（只预览删除请求，不模拟级联回收——ReplicaSet/Pod 等依赖对象先单独确认）、`rsync --dry-run`、`docker compose config`、SQL `EXPLAIN` 或事务回滚。
 - 打印“环境 + 目标 + 影响行数/文件数”，人确认后再跑。
 - agent 模式下禁用 `--force`、`--yes`、`-y`、`--auto-approve`、`--skip-final-snapshot`、`--accept-data-loss`。
 
