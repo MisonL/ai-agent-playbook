@@ -21,7 +21,7 @@
 
 | 工具 | 做法 |
 | --- | --- |
-| Claude Code | 在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`（也可写进 `~/.claude/rules/` 下不带 `paths` 的 `.md` 规则文件，同样生效；推荐写在 `CLAUDE.md`）。用户级会读 `~/.claude/CLAUDE.md` 和 `~/.claude/rules/` 下的规则文件，但 `.agents/` 目录下的东西不会自动读，不做这个导入就不生效。项目级另说：同目录和上层都没有 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` 时才会直接读 `AGENTS.md`（用户级的 `~/.claude/CLAUDE.md` 和托管策略不算；建议 v2.1.281+；2.1.277–2.1.280 在 Bedrock 或关遥测的会话里可能仍不读）；有其中任一个时默认只读它；要两者都读，把 Project instructions 设为 `claude-md-and-agents-md`——除非那份 `CLAUDE.md` 自己写了 `@AGENTS.md` 导入，那就默认两份都读 |
+| Claude Code | 在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`（也可写进 `~/.claude/rules/` 下不带 `paths` 的 `.md` 规则文件，同样生效；推荐写在 `CLAUDE.md`）。用户级会读 `~/.claude/CLAUDE.md` 和 `~/.claude/rules/` 下的规则文件，但 `.agents/` 目录下的东西不会自动读，不做这个导入就不生效（Cowork 桌面会话会跳过解析到会话工作目录外的导入，`~/.agents/` 通常在其外）。项目级另说：同目录和上层都没有 `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md` 时才会直接读 `AGENTS.md`（用户级的 `~/.claude/CLAUDE.md` 和托管策略不算；建议 v2.1.281+；2.1.277–2.1.280 在 Bedrock 或关遥测的会话里可能仍不读）；有其中任一个时默认只读它；要两者都读，把 Project instructions 设为 `claude-md-and-agents-md`——除非那份 `CLAUDE.md` 自己写了 `@AGENTS.md` 导入，那就默认两份都读 |
 | Codex | 全局文件是 `~/.codex/AGENTS.md`（设了 `CODEX_HOME` 就是 `$CODEX_HOME/AGENTS.md`），不是 `~/.agents/`。注意：这个全局目录里若有非空的 `AGENTS.override.md`，Codex 只读它、完全不读 `AGENTS.md`，空文件则回退（0.173.0 实测），先确认没有它再软链。按环境变量建目录再软链：`d="${CODEX_HOME:-$HOME/.codex}"; mkdir -p "$d" && ln -s ~/.agents/AGENTS.md "$d/AGENTS.md"`。目标已存在时 `ln -s` 不一定报错：是普通文件会报 `File exists`（exit 1），是目录则在它下面再建一层 `AGENTS.md/AGENTS.md`（exit 0，链接是废的）。两种情况都先合并或先删 |
 | 单个项目 | 把要采用的部分合并进项目根的 `AGENTS.md`；已经有一份就对照着合，别整份覆盖 |
 
