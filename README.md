@@ -77,7 +77,7 @@ flowchart LR
 
 | 场景 | 做法 |
 | --- | --- |
-| 全局使用 | 放到 `~/.agents/AGENTS.md`，再在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`——Claude Code 用户级会读 `~/.claude/CLAUDE.md` 和 `~/.claude/rules/*.md`，但不会自动读 `.agents/`，不写这行不生效；Codex、dsh 用软链（dsh 是否注入全文看 profile，可能只提示文件存在，见正文开头）。已有自己的全局指令时，挑要采用的条目合并进去，别整份替换 |
+| 全局使用 | 放到 `~/.agents/AGENTS.md`，再在 `~/.claude/CLAUDE.md` 里写一行 `@~/.agents/AGENTS.md`（推荐写法；写进 `~/.claude/rules/` 下的规则文件同样生效）——Claude Code 用户级会读 `~/.claude/CLAUDE.md` 和 `~/.claude/rules/` 下的规则文件，但不会自动读 `.agents/`，不做这个导入就不生效；Codex、dsh 用软链（dsh 是否注入全文看 profile，可能只提示文件存在，见正文开头）。已有自己的全局指令时，挑要采用的条目合并进去，别整份替换 |
 | 单项目使用 | 项目里已有 `AGENTS.md` 就先备份对照着合并，别直接盖 |
 | 团队使用 | 先对齐，再补项目特例；项目流程放项目 `AGENTS.md` 或项目级 skill |
 
