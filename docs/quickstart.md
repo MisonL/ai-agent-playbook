@@ -11,7 +11,7 @@
 | 线 | 怎么算有了 | 手册位置 |
 | --- | --- | --- |
 | 版本控制 | 项目在 git 里，主分支不允许直接提交 | [第 13 节](../AGENTS.md#13-github--gitlab-怎么用) |
-| 密钥 | 已提交历史和工作区都扫过：`git log --all -p -i --diff-merges=separate -S'api_key' --oneline`（`secret`、`token`、`sk-` 各跑一次；`--all` 覆盖所有分支，`-i` 不分大小写，`--diff-merges=separate` 让只在 merge 解决里出现的密钥也能扫到——默认 pickaxe 不看 merge 的 diff；缺一个就会漏），以及 `rg -uu -i -a -L -e 'api[_-]?key' -e 'secret' -e 'sk-' .`（`-i` 不分大小写、`-a` 连二进制一起看、`-L` 跟软链），都搜不到才算过；这仍是初筛，命中要人工判断 | [第 7 节](../AGENTS.md#7-安全这根线) |
+| 密钥 | 已提交历史和工作区都扫过：`git log --all -p -i --diff-merges=separate -S'api_key' --oneline`（`secret`、`token`、`sk-` 各跑一次；`--all` 覆盖所有分支，`-i` 不分大小写，`--diff-merges=separate` 让只在 merge 解决里出现的密钥也能扫到——默认 pickaxe 不看 merge 的 diff；缺一个就会漏），再跑一遍 `git log --all -p -i --diff-merges=separate -G'api[_-]?key' --oneline`（`secret`、`token`、`sk-` 同跑；`-G` 按改动的行匹配——占位值被换成真实密钥时出现次数不变，`-S` 看不到、`-G` 能），以及 `rg -uu -i -a -L -e 'api[_-]?key' -e 'secret' -e 'sk-' .`（`-i` 不分大小写、`-a` 连二进制一起看、`-L` 跟软链），都搜不到才算过；这仍是初筛，两种扫法都不保证扫全，命中要人工判断 | [第 7 节](../AGENTS.md#7-安全这根线) |
 | 备份 | 数据库有真正恢复过一次的备份，不是「配了但没试过」 | [第 8 节](../AGENTS.md#8-防删库)、[第 9 节](../AGENTS.md#9-数据库和数据) |
 | 日志 | 关键路径有日志，错误带请求 ID，不记密码和明文手机号 | [第 16 节](../AGENTS.md#16-日志和监控) |
 
