@@ -205,7 +205,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 - 解析真实绝对路径；拒绝 `/`、`$HOME`、盘根、仓库根、工作区外路径。
 - 变量必须非空；`set -u`；路径加引号；`rm --`；`cd "$DIR" || exit 1`。
-- 先 dry-run：`terraform plan`、`kubectl diff`（apply/update 前；`apply --prune` 时带上同样的 prune 选项——`--prune`、`--prune-allowlist`、selector，否则被 prune 掉的资源不在 diff 里；`--prune` 会把将被删除的 Secret 原文打印出来，diff 的脱敏只覆盖普通 diff 路径——预览输出别原样贴进日志或 transcript）、`kubectl delete --dry-run=server`（只预览删除请求，不模拟级联回收——ReplicaSet/Pod 等依赖对象先单独确认）、`rsync --dry-run`、`docker compose config`、SQL `EXPLAIN` 或事务回滚。
+- 先 dry-run：`terraform plan`、`kubectl diff`（apply/update 前；`apply --prune` 时带上同样的 prune 选项——`--prune`、`--prune-allowlist`、selector，否则被 prune 掉的资源不在 diff 里；`--prune` 会把将被删除的 Secret 原文打印出来，diff 的脱敏只覆盖普通 diff 路径——这类预览要在不记录输出的终端里由人跑，或先脱敏再进日志/transcript（§16 要求记录输出，事后别贴不够）；源码对列举 prune 资源失败只打 `pruning failed and could not be evaluated` 警告后继续，看到该警告就停下，拿到完整预览前别 apply）、`kubectl delete --dry-run=server`（只预览删除请求，不模拟级联回收——ReplicaSet/Pod 等依赖对象先单独确认）、`rsync --dry-run`、`docker compose config`、SQL `EXPLAIN` 或事务回滚。
 - 打印“环境 + 目标 + 影响行数/文件数”，人确认后再跑。
 - agent 模式下禁用 `--force`、`--yes`、`-y`、`--auto-approve`、`--skip-final-snapshot`、`--accept-data-loss`。
 
