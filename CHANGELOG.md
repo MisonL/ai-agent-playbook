@@ -2,7 +2,9 @@
 
 本文件记录对外可见的变更。分类用 Keep a Changelog，版本号遵循 SemVer。
 
-## [Unreleased]
+## [v1.2.9] - 2026-12-08
+
+> PR：[#46](https://github.com/MisonL/ai-agent-playbook/pull/46)
 
 ### Fixed
 - 第 19 节与 §30 表格的进程状态写法是 BSD 口径：`ps` 里不可中断等待 Linux 是 **D**、macOS 才是 **U**（两台真机 man ps 核对：Linux 侧 D 的描述是「usually IO」，完整字母表另有 T/t/W/Z/X 等，没有 U；macOS 15 用 U）。改成「R/S/D/U/Z」并分别注明；D 补充「可能不是 I/O，先查等待点（Linux 看 `/proc/<pid>/wchan`，macOS 没有 `/proc`、用 `sample`）；TASK_KILLABLE 例外可被 SIGKILL（内核 sched.h）」，Linux 读者不会再去找不到的 U 状态。
