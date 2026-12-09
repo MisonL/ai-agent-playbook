@@ -9,7 +9,7 @@
 ### Fixed
 - 第 26/27 节单页抓取路由冲突：§26 原写「单页或少量页面的抓取走浏览器」，§27 又写 `firecrawl scrape` 抓单页、已知 URL 用 `WebFetch`/`keenable fetch`。§26 改为按场景分三类——需要登录态/点击交互的走浏览器（Orca 内嵌入式优先）、只读已知 URL 正文用 `WebFetch`/`keenable fetch`、批量/爬站/结构化抽取用 `firecrawl`；§27 的交互单页改指第 26 节优先级；§30 常见坑表同步改为按第 26 节分流（原写「单页走浏览器」）。
 - `docs/quickstart.md` 密钥扫描通过标准补退出码判据：`rg` 退出码 1 才是没有命中，2 及以上表示扫描本身出错（软链环、权限、路径），按未完成处理（夹具：软链环时 stdout 有命中行、rc=2）。
-- 第 27 节「监控网页变化」拆开写：固定 URL/页面变化用 `firecrawl monitor create --page`，按主题盯新闻/新页面用 `keenable monitors create '<topic>'`（Keenable 0.9.0 `monitors --help` 只接受主题、无 `--page`；`firecrawl monitor create --help` 有 `--page <url>`）。
+- 第 27 节「监控网页变化」拆开写：固定 URL/页面变化用 `firecrawl monitor create`，示例补上必填的 `--name` 与 `--schedule`/`--cron`（安装版源码 `buildCreateBody` 校验，只给 `--page` 直接报错）；按主题盯新闻/新页面用 `keenable monitors create '<topic>'`（Keenable 0.9.0 `monitors --help` 只接受主题、无 `--page`）。
 - 第 25 节 worker 重试的放置说明按 Orca 1.4.299 `worker-start --help` 修正：`--retry-of` 同机默认复用被重试 Dispatch 的工作区（不带 `--worktree`/`--terminal`，工作区没了会失败）；换工作区或换机器才显式给 `--worktree`（新建再加对的 `--repo`），从别处发起要回到原机器带同一个 `--on`；版本不确定时也建议显式给 `--worktree`，避免在旧版本上落错工作区。原「放置不会继承」与当前帮助相反。
 - `docs/quickstart.md`「第一次走不通，说明流程对现在的项目太重」限定为流程本身卡住（要求项目里没有的 CI 检查、强制走没人能做的评审），并按第 2 步口径降到项目实际能承担的级别；真实的测试/构建失败要先按正文查根因修好，不能当流程问题砍掉。
 - `docs/quickstart.md` 第 1 步「这一步不做，下面哪条都落空」限定为导入这一步（全局或单项目任选一种），并把「先把手册放到 `~/.agents/AGENTS.md`」限定为全局使用——单项目直接合并进项目 `AGENTS.md`，不再把全局文件说成唯一前提。

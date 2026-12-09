@@ -930,7 +930,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 - 深度研究、多源综合、实体/列表发现：用 `tvly`（Tavily）。`tvly research` 适合做研究报告，`tvly search` 适合多角度检索；它只有 `search`/`extract`/`crawl`/`map`/`research` 几类，没有专门的实体/清单子命令，找人找公司用它搜，或 `firecrawl search`。
 - 批量抓网页、爬整站、批量抽取、JS 重页面：用 `firecrawl`。`scrape` 抓单页（需要浏览器交互的单页按第 26 节的优先级来），`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`agent` 用 AI 直接抽结构化数据。需要登录的批量抓取用 `firecrawl interact`；单页的登录态操作按第 26 节的优先级来（Orca 内用嵌入式浏览器，其他环境用 `ego-browser`）。
 - 已知确切 URL：可以用 Claude Code 的 `WebFetch`，或者 `keenable fetch`；但要遵守 robots、登录态和隐私边界。
-- 监控网页变化：固定 URL/页面变化用 `firecrawl monitor create --page <url>`；按主题盯新闻/新页面用 `keenable monitors create '<topic>'`（它只接受主题查询、没有 `--page`），按需选。
+- 监控网页变化：固定 URL/页面变化用 `firecrawl monitor create --name <名字> --schedule "<如 every 30 minutes>" --page <url>`（`--name` 与 `--schedule`/`--cron` 都是必填，只给 `--page` 会直接报错）；按主题盯新闻/新页面用 `keenable monitors create '<topic>'`（它只接受主题查询、没有 `--page`），按需选。
 - 一个工具失败或限流，就换另一个 CLI；这套 CLI 可用时不要回退到自带 `WebSearch`，也不要用 `WebFetch` 假装搜索。
 - 环境里确实没装这套 CLI，才用当前 harness 自带的搜索：先用 `command -v` 确认没装，装了但失败、限流、没 key 都不算「没有」，那种情况继续换 CLI 或直接报错。回退时说明用了哪个工具、为什么、结果来自哪里；别为了一个任务临时装一套检索栈。
 - 引用外部结论必须带 URL；区分“搜到的”“推断的”“没查到的”。API key 从环境变量读，别写进命令、日志或仓库。
