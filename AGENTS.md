@@ -873,7 +873,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo id:<repo-id>`（`--repo` 要精确的仓库选择器 `id:`/`name:`/`path:`，不接受项目名；同项目就地起省掉它）。先看有没有人在做，别重复开。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
 
-worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了，确认退出且失败原因已变化后，用 `orca orchestration worker-start --task <task_id> --retry-of <dispatch_id> --worktree <placement> --agent <agent>` 重试原任务（放置不会继承：原来在配对服务器上就加 `--on <saved-environment>`，本地重试用 `--environment local` 钉住本机，新建工作区再加对的 `--repo`）——直接拿原 spec 再开是一个新任务，原任务不结算，依赖它的步骤会一直卡着；原因没变（如主机不可达）就报告，别重试。不要因为一次额度、限流或网络错误就判定任务失败。
+worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了，确认退出且失败原因已变化后，用 `orca orchestration worker-start --task <task_id> --retry-of <dispatch_id> --agent <agent>` 重试原任务（按 Orca 1.4.299 `worker-start --help`：同机默认复用被重试 Dispatch 的工作区——不带 `--worktree`/`--terminal`；工作区没了会失败。旧版本不一定支持复用：1.4.205 上重试会落到调用者自己的工作区，协调者在主检出时就直接改 main（上游 issue #21442，2026-12-07 修复），所以版本不确定或要钉住具体工作区时，显式加 `--worktree` 指定原工作区，新建工作区再加对的 `--repo`；从别处发起、要回到原机器就带同一个 `--on`，钉住本机可加 `--environment local`）——直接拿原 spec 再开是一个新任务，原任务不结算，依赖它的步骤会一直卡着；原因没变（如主机不可达）就报告，别重试。不要因为一次额度、限流或网络错误就判定任务失败。
 
 调试插件别在开发目录里 `orca plugin dev load <目录>`/`reload`（包括 `--approve` 批准）；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 `orca plugin dev unload <目录>` 再 `orca plugin dev load <生产目录>`。
 
@@ -900,7 +900,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 两处边界先说清楚，免得跟别的节打架：
 
 - 在 Orca 里，Orca 的嵌入式浏览器优先（见第 25 节），`ego-browser` 是它不可用时的替代；其他环境默认用 `ego-browser`。
-- 单页或少量页面的抓取走浏览器；批量抓取、爬整站、结构化抽取按第 27 节走 `firecrawl`，别用浏览器一页页翻。
+- 单页或少量页面的抓取：需要登录态、点击等交互的走浏览器（Orca 内嵌入式优先，其他环境 `ego-browser`）；只是读已知 URL 的正文按第 27 节用 `WebFetch` 或 `keenable fetch`（JS 重的页面按第 27 节用 `firecrawl scrape`）；批量抓取、爬整站、结构化抽取按第 27 节走 `firecrawl`，别用浏览器一页页翻。
 
 每次 `ego-browser nodejs` 都是新进程：任务空间、标签页、Page 标签会留着，JS 变量不会。
 
@@ -928,9 +928,9 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 - 日常搜索、新闻、时效性查询：先用 `keenable search`。它支持按站点、时间、排除域名过滤，也能 `keenable fetch` 读单页；轻量、快，默认首选。
 - 深度研究、多源综合、实体/列表发现：用 `tvly`（Tavily）。`tvly research` 适合做研究报告，`tvly search` 适合多角度检索；它只有 `search`/`extract`/`crawl`/`map`/`research` 几类，没有专门的实体/清单子命令，找人找公司用它搜，或 `firecrawl search`。
-- 批量抓网页、爬整站、批量抽取、JS 重页面：用 `firecrawl`。`scrape` 抓单页（需要浏览器交互的单页按第 26 节走 `ego-browser`），`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`agent` 用 AI 直接抽结构化数据。需要登录的批量抓取用 `firecrawl interact`；单页的登录态操作按第 26 节的优先级来（Orca 内用嵌入式浏览器，其他环境用 `ego-browser`）。
+- 批量抓网页、爬整站、批量抽取、JS 重页面：用 `firecrawl`。`scrape` 抓单页（需要浏览器交互的单页按第 26 节的优先级来），`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`agent` 用 AI 直接抽结构化数据。需要登录的批量抓取用 `firecrawl interact`；单页的登录态操作按第 26 节的优先级来（Orca 内用嵌入式浏览器，其他环境用 `ego-browser`）。
 - 已知确切 URL：可以用 Claude Code 的 `WebFetch`，或者 `keenable fetch`；但要遵守 robots、登录态和隐私边界。
-- 监控网页变化：`keenable monitors` 或 `firecrawl monitor`，按需选。
+- 监控网页变化：固定 URL/页面变化用 `firecrawl monitor create --name <名字> --schedule "<如 every 30 minutes>" --page <url>`（`--name` 与 `--schedule`/`--cron` 都是必填，只给 `--page` 会直接报错）；按主题盯新闻/新页面用 `keenable monitors create '<topic>'`（它只接受主题查询、没有 `--page`），按需选。
 - 一个工具失败或限流，就换另一个 CLI；这套 CLI 可用时不要回退到自带 `WebSearch`，也不要用 `WebFetch` 假装搜索。
 - 环境里确实没装这套 CLI，才用当前 harness 自带的搜索：先用 `command -v` 确认没装，装了但失败、限流、没 key 都不算「没有」，那种情况继续换 CLI 或直接报错。回退时说明用了哪个工具、为什么、结果来自哪里；别为了一个任务临时装一套检索栈。
 - 引用外部结论必须带 URL；区分“搜到的”“推断的”“没查到的”。API key 从环境变量读，别写进命令、日志或仓库。
@@ -1000,7 +1000,7 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 | 常驻会话 | 开几十个，内存只涨不降 | 关闲置；别 resume 超大 transcript |
 | 看资源 | 容器监控高压不准，RSS 重复算共享页 | 以宿主机进程视图为准，结合内存和 swap |
 | 监控工具 | 同时开好几个 | 只开一个，看完就关 |
-| 浏览器 | 临时引入 Playwright 或另起浏览器 | Orca 里用嵌入式浏览器；其他环境默认 `ego-browser`（先跑 `ego-browser nodejs -e 'console.log(1)'` 确认运行时）；批量抓站/批量交互走 `firecrawl`，单页走浏览器 |
+| 浏览器 | 临时引入 Playwright 或另起浏览器 | Orca 里用嵌入式浏览器；其他环境默认 `ego-browser`（先跑 `ego-browser nodejs -e 'console.log(1)'` 确认运行时）；批量抓站/批量交互走 `firecrawl`，单页按第 26 节分流（交互走浏览器，读已知 URL 用 `WebFetch`/`keenable fetch`） |
 | 目录搬家 | 配置目录改软链后相对软链断 | 用绝对路径；迁移后复扫软链 |
 | 后台任务 | 写完就停，不报完成 | 任务说明里要求明确完成/失败信号（Orca worker 发 `worker_done`） |
 | Agent 中断 | API 额度/限流/网络断了，直接当失败或当通过 | 读断点；能续就续；停了带摘要重开；中断不算评审通过 |
