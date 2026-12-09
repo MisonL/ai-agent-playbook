@@ -2,6 +2,20 @@
 
 本文件记录对外可见的变更。分类用 Keep a Changelog，版本号遵循 SemVer。
 
+## [Unreleased]
+
+> PR：[#52](https://github.com/MisonL/ai-agent-playbook/pull/52)
+
+### Fixed
+- 第 8 节 dry-run 的 `docker compose config --quiet` 原写「只做校验、不输出」会让人以为输出可直接记录：改为「只压 stdout、不压 stderr，校验错误仍可能带出插值后的值；不带 `--quiet` 还会在 stdout 展开 `.env` 和凭据明文」，输出按 kubectl prune 同样的规则处理；同句「§16 要求记录输出」引用改正——记录命令输出在第 8 节「代理和沙箱」，§16 管的是日志脱敏。
+- `docs/quickstart.md` 工作区密钥扫描漏 `token`：历史扫描按 `api_key`/`secret`/`token`/`sk-` 四个词跑，`rg` 工作区扫描只有前两者和 `sk-`；含 `NPM_TOKEN=` 的文件用原命令 rc=1、0 命中，补 `-e 'token'`。
+- 第 26 节 ego-browser 回退成环：§26 开头说 Orca 里嵌入式浏览器优先、`ego-browser` 是它不可用时的替代，同节运行时检查又写 `ego-browser` 失败「直接改用 Orca 嵌入式浏览器」，可能绕回一个同样不可用的替代；改为先确认嵌入式这次可用再改用，两者都不可用就说明失败并按运行环境排查。
+- 第 25 节 bot 转发的 `--type` 说明按 Orca 1.4.299 `--help` 修正：同机 `--to bot:<name>` 必须显式给 `--type`（缺省直接报错），带 `--on`/`--on-client` 的远端才默认发 status。
+- 文件开头「八万多字节」改为「九万多字节」（现为 94,855 字节）；同处删去「官方文档写的是整条链合计，与实测不符」的错误判断：`rust-v0.173.0` 源码 `codex-rs/core/src/agents_md.rs` 对各层文件依次扣减同一预算、超限截断到剩余字节，与官方「整条链合计」一致；保留单文件边界 32,768 完整、32,769 截断的实测。
+- `docs/quickstart.md` 把第 8 节「那张表」改为「那份默认拒绝清单」（第 8 节实际是分组列表，不是表格）。
+- `docs/quickstart.md` 密钥扫描的「命中会打印含密钥的补丁」只说对了 git：`rg` 打印的是含密钥的整行（夹具 `./a.txt:NPM_TOKEN=fixture-abc123`）；改为分别写明，两种输出都需脱敏。同句通过标准「都搜不到才算过」与新加的 `token` 模式冲突（普通 `token` 变量也会命中，且与末尾「命中再人工判断」矛盾），改为「搜不到、或命中项逐一核实确认都不是真密钥，才算过」。
+- 勘误：v1.2.4 条目「第 14 节的字节边界」实为文件开头「怎么用这份文档」（`AGENTS.md:14`，不是第 14 节）；v1.2.0 条目「第 17 节恰恰禁止为文档搭门禁守卫脚本」实为第 6 节（`AGENTS.md:139`）。已发布的 tag 不移动，在此更正。
+
 ## [v1.2.10] - 2026-12-09
 
 > PR：[#51](https://github.com/MisonL/ai-agent-playbook/pull/51)

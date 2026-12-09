@@ -11,7 +11,7 @@
 | 线 | 怎么算有了 | 手册位置 |
 | --- | --- | --- |
 | 版本控制 | 项目在 git 里，主分支不允许直接提交 | [第 13 节](../AGENTS.md#13-github--gitlab-怎么用) |
-| 密钥 | 已提交历史和工作区都扫过：`git log --all -p -i --diff-merges=separate -S'api_key' --oneline`（`secret`、`token`、`sk-` 各跑一次；`--all` 覆盖所有分支，`-i` 不分大小写，`--diff-merges=separate` 让只在 merge 解决里出现的密钥也能扫到——默认 pickaxe 不看 merge 的 diff；缺一个就会漏），再跑一遍 `git log --all -p -i --diff-merges=separate -G'api[_-]?key' --oneline`（`secret`、`token`、`sk-` 同跑；`-G` 按改动的行匹配——占位值被换成真实密钥时出现次数不变，`-S` 看不到、`-G` 能），以及 `rg -uu -i -a -L -e 'api[_-]?key' -e 'secret' -e 'sk-' .`（`-i` 不分大小写、`-a` 连二进制一起看、`-L` 跟软链），都搜不到才算过；这仍是初筛，两种扫法都不保证扫全；命中会打印含密钥的补丁——在不记录输出的终端跑，或先脱敏再进日志/transcript，命中再人工判断 | [第 7 节](../AGENTS.md#7-安全这根线) |
+| 密钥 | 已提交历史和工作区都扫过：`git log --all -p -i --diff-merges=separate -S'api_key' --oneline`（`secret`、`token`、`sk-` 各跑一次；`--all` 覆盖所有分支，`-i` 不分大小写，`--diff-merges=separate` 让只在 merge 解决里出现的密钥也能扫到——默认 pickaxe 不看 merge 的 diff；缺一个就会漏），再跑一遍 `git log --all -p -i --diff-merges=separate -G'api[_-]?key' --oneline`（`secret`、`token`、`sk-` 同跑；`-G` 按改动的行匹配——占位值被换成真实密钥时出现次数不变，`-S` 看不到、`-G` 能），以及 `rg -uu -i -a -L -e 'api[_-]?key' -e 'secret' -e 'token' -e 'sk-' .`（`-i` 不分大小写、`-a` 连二进制一起看、`-L` 跟软链），搜不到、或命中项逐一核实确认都不是真密钥，才算过；这仍是初筛，两种扫法都不保证扫全；命中时 git 会打印含密钥的补丁、rg 会打印含密钥的整行——在不记录输出的终端跑，或先脱敏再进日志/transcript，命中再人工判断 | [第 7 节](../AGENTS.md#7-安全这根线) |
 | 备份 | 数据库有真正恢复过一次的备份，不是「配了但没试过」 | [第 8 节](../AGENTS.md#8-防删库)、[第 9 节](../AGENTS.md#9-数据库和数据) |
 | 日志 | 关键路径有日志，错误带请求 ID，不记密码和明文手机号 | [第 16 节](../AGENTS.md#16-日志和监控) |
 
@@ -27,7 +27,7 @@
 
 ## 第 2 步：设三道闸（10 分钟）
 
-1. **默认拒绝的命令**：把[第 8 节](../AGENTS.md#8-防删库)那张表变成工具配置，别指望提示词。仓库里的 [`examples/claude-code-deny.json`](../examples/claude-code-deny.json) 是一个起点，[说明写在它旁边](../examples/README.md)：能挡什么、挡不住什么、加规则时要注意什么。
+1. **默认拒绝的命令**：把[第 8 节](../AGENTS.md#8-防删库)那份默认拒绝清单变成工具配置，别指望提示词。仓库里的 [`examples/claude-code-deny.json`](../examples/claude-code-deny.json) 是一个起点，[说明写在它旁边](../examples/README.md)：能挡什么、挡不住什么、加规则时要注意什么。
 2. **CI 必须过才能合**：项目里有哪几样就设哪几样——测试、类型检查、lint，失败就是红，不靠重跑变绿。纯文档项目没有 typecheck，别硬凑一个空的。
 3. **评审分级**：P0~P3，提 PR 前 P0~P2 清零。小项目单路评审加核心自测就够，多人协作、对外发布、高风险改动再加路数（[第 13 节](../AGENTS.md#多代理评审和分级)）。
 
