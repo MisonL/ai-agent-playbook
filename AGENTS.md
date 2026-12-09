@@ -11,7 +11,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 - 先读「总则与做事方式」，再按任务查，不用从头背。
 - 规则是菜单，不是一次性全上的流程；小项目先保命，流程按风险逐步加。
 - 项目特有的流程、设计、机制放项目 AGENTS.md 或项目级 skill，不往全局堆。
-- 这份文件 1000 多行、八万多字节，几万 token 量级，读不读都占上下文，里面还有一半是条件性内容。**「整份」要看工具和装法**：Claude Code 用 `@` 导入会把文件整个读进来，导入不省上下文、最多四层；Codex 的全局 `~/.codex/AGENTS.md` 也整份载入，**但项目级会截断**——从仓库根到当前目录的各层 `AGENTS.md` 合计受 `project_doc_max_bytes` 限制，默认 32 KiB，这份文件放项目级只能进前 32,768 字节（拿长度可控的文件探过边界：32,768 完整，32,769 就丢尾巴），后面的节直接没有。（codex-cli 0.173.0 实测；官方文档写的是「整条链合计」，与实测不符，以实测为准，也别假设以后不变。）另外，`$CODEX_HOME`（默认 `~/.codex`）里若有非空的 `AGENTS.override.md`，Codex 只读它、完全不读 `AGENTS.md`，本文件会静默失效；空文件则回退（0.173.0 实测）。所以全局装整份可以，项目级只放该项目自己的约定；要按部分拆开只装常用的：第一、二部分（总则、安全与数据）当基线常开，第五、六部分（工具与环境、运行与收尾）按平台和使用场景选装。别为了省 token 把安全那部分拆掉，也别拆得更碎——规则之间要互相指得到。
+- 这份文件 1000 多行、九万多字节，几万 token 量级，读不读都占上下文，里面还有一半是条件性内容。**「整份」要看工具和装法**：Claude Code 用 `@` 导入会把文件整个读进来，导入不省上下文、最多四层；Codex 的全局 `~/.codex/AGENTS.md` 也整份载入，**但项目级会截断**——从仓库根到当前目录的各层 `AGENTS.md` 合计受 `project_doc_max_bytes` 限制，默认 32 KiB，这份文件放项目级只能进前 32,768 字节（拿长度可控的文件探过边界：32,768 完整，32,769 就丢尾巴），后面的节直接没有。（codex-cli 0.173.0 实测单文件边界：32,768 完整、32,769 截断；官方文档写「整条链合计」，`rust-v0.173.0` 源码 `codex-rs/core/src/agents_md.rs` 也是按文件依次扣减同一预算、超限截断到剩余字节，两者一致；多文件共享同一预算，别假设以后不变。）另外，`$CODEX_HOME`（默认 `~/.codex`）里若有非空的 `AGENTS.override.md`，Codex 只读它、完全不读 `AGENTS.md`，本文件会静默失效；空文件则回退（0.173.0 实测）。所以全局装整份可以，项目级只放该项目自己的约定；要按部分拆开只装常用的：第一、二部分（总则、安全与数据）当基线常开，第五、六部分（工具与环境、运行与收尾）按平台和使用场景选装。别为了省 token 把安全那部分拆掉，也别拆得更碎——规则之间要互相指得到。
 
 **阅读路径**
 
@@ -205,7 +205,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 - 解析真实绝对路径；拒绝 `/`、`$HOME`、盘根、仓库根、工作区外路径。
 - 变量必须非空；`set -u`；路径加引号；`rm --`；`cd "$DIR" || exit 1`。
-- 先 dry-run：`terraform plan`、`kubectl diff`（apply/update 前；`apply --prune` 时带上同样的 prune 选项——`--prune`、`--prune-allowlist`、selector，否则被 prune 掉的资源不在 diff 里；`--prune` 会把将被删除的 Secret 原文打印出来，diff 的脱敏只覆盖普通 diff 路径——这类预览要在不记录输出的终端里由人跑，或先脱敏再进日志/transcript（§16 要求记录输出，事后别贴不够）；源码对列举 prune 资源失败只打 `pruning failed and could not be evaluated` 警告后继续，看到该警告就停下，拿到完整预览前别 apply；prune 删除同样会级联删掉依赖对象（ReplicaSet/Pod 等），预览不含这些，apply 前先单独确认）、`kubectl delete --dry-run=server`（只预览删除请求，不模拟级联回收——ReplicaSet/Pod 等依赖对象先单独确认）、`rsync --dry-run`、`docker compose config --quiet`（只做校验、不输出；不带 `--quiet` 的 `docker compose config` 会在 stdout 展开 `.env` 和环境变量、凭据明文，校验错误在 stderr 也可能带出插值后的值——这类输出按上面 kubectl prune 同样的规则处理）、SQL `EXPLAIN` 或事务回滚。
+- 先 dry-run：`terraform plan`、`kubectl diff`（apply/update 前；`apply --prune` 时带上同样的 prune 选项——`--prune`、`--prune-allowlist`、selector，否则被 prune 掉的资源不在 diff 里；`--prune` 会把将被删除的 Secret 原文打印出来，diff 的脱敏只覆盖普通 diff 路径——这类预览要在不记录输出的终端里由人跑，或先脱敏再进日志/transcript（第 8 节「代理和沙箱」要求记录命令输出、§16 要求日志脱敏，事后别贴不够）；源码对列举 prune 资源失败只打 `pruning failed and could not be evaluated` 警告后继续，看到该警告就停下，拿到完整预览前别 apply；prune 删除同样会级联删掉依赖对象（ReplicaSet/Pod 等），预览不含这些，apply 前先单独确认）、`kubectl delete --dry-run=server`（只预览删除请求，不模拟级联回收——ReplicaSet/Pod 等依赖对象先单独确认）、`rsync --dry-run`、`docker compose config --quiet`（它只压 stdout、不压 stderr：校验错误仍可能带出插值后的值；不带 `--quiet` 的 `docker compose config` 还会在 stdout 展开 `.env` 和环境变量、凭据明文——这类输出按上面 kubectl prune 同样的规则处理）、SQL `EXPLAIN` 或事务回滚。
 - 打印“环境 + 目标 + 影响行数/文件数”，人确认后再跑。
 - agent 模式下禁用 `--force`、`--yes`、`-y`、`--auto-approve`、`--skip-final-snapshot`、`--accept-data-loss`。
 
@@ -885,7 +885,7 @@ worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispat
 
 Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连上就给 Orca 的 Connect 提示，别要 token，别绕登录。
 
-把任务交给别的 bot，用 `orca orchestration send --to bot:<name> --subject '…' --body '…' --type handoff`（要答案用 `--type question`；不带 `--type` 默认发 status，对方不会被唤醒）。别冒充别的 bot，别在它负责的线程里重复回复。
+把任务交给别的 bot，用 `orca orchestration send --to bot:<name> --subject '…' --body '…' --type handoff`（要答案用 `--type question`；同机 `--to bot:<name>` 必须显式给 `--type`，缺省直接报错；带 `--on`/`--on-client` 的远端默认发 status，对方不会被唤醒）。别冒充别的 bot，别在它负责的线程里重复回复。
 
 被 Orca 唤醒的 issue、PR、Slack、Linear 线程，最终消息就是回复。进度、行内评论用 `orca bot reply`（`--text '…'` 正文；`--note path:line:text` 行内评论——在 PR 上用 `--note` 时最终消息不再发出，结论要写进同一次调用的 `--text`），附件只有 Slack 线程能随回复发（`--file <path>`，和文字放在同一次调用），GitHub/Linear 不收附件、给链接；别在同一个地方再用 `gh`、`slack`、`linear` 回一遍，免得双答。
 
@@ -914,7 +914,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 脚本用 ego 的 CDP 逃生通道 `page.cdp()` 和事件缓冲 `page.events()`。
 
-用 `ego-browser` 时，开工前先确认运行时：`ego-browser nodejs -e 'console.log(1)'` 能打印出 `1`（裸跑 `ego-browser nodejs` 交互终端会进 REPL、非 TTY 下没有输出还可能等 stdin，别拿它当检查）。不能用就按它的 skill 里 `references/install.md` 排查；在 Orca 里这种情况直接改用 Orca 嵌入式浏览器，别偷偷换成第三个方案。
+用 `ego-browser` 时，开工前先确认运行时：`ego-browser nodejs -e 'console.log(1)'` 能打印出 `1`（裸跑 `ego-browser nodejs` 交互终端会进 REPL、非 TTY 下没有输出还可能等 stdin，别拿它当检查）。不能用就按它的 skill 里 `references/install.md` 排查；在 Orca 里先确认嵌入式浏览器这次可用，再改用它；两者都不可用就说明失败并按运行环境排查，别偷偷换成第三个方案。
 
 环境里确实没有 ego-browser，才用项目已有的方案。别为了一个任务临时引入新的浏览器框架。
 
