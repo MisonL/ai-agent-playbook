@@ -900,7 +900,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 两处边界先说清楚，免得跟别的节打架：
 
 - 在 Orca 里，Orca 的嵌入式浏览器优先（见第 25 节），`ego-browser` 是它不可用时的替代；其他环境默认用 `ego-browser`。
-- 单页或少量页面的抓取：需要登录态、点击等交互的走浏览器（Orca 内嵌入式优先，其他环境 `ego-browser`）；只是读已知 URL 的正文按第 27 节用 `WebFetch` 或 `keenable fetch`；批量抓取、爬整站、结构化抽取按第 27 节走 `firecrawl`，别用浏览器一页页翻。
+- 单页或少量页面的抓取：需要登录态、点击等交互的走浏览器（Orca 内嵌入式优先，其他环境 `ego-browser`）；只是读已知 URL 的正文按第 27 节用 `WebFetch` 或 `keenable fetch`（JS 重的页面按第 27 节用 `firecrawl scrape`）；批量抓取、爬整站、结构化抽取按第 27 节走 `firecrawl`，别用浏览器一页页翻。
 
 每次 `ego-browser nodejs` 都是新进程：任务空间、标签页、Page 标签会留着，JS 变量不会。
 
