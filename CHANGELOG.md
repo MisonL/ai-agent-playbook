@@ -5,6 +5,10 @@
 ## [Unreleased]
 
 ### Fixed
+- 第 8 节 dry-run 清单与第 24 节的 `docker compose config` 会展开 `.env` 和环境变量，带凭据的值以明文进输出（夹具实测：`API_KEY: fixture-secret-9f2c`，Docker Compose v5.8.1）——§8 改为「只做校验用 `docker compose config --quiet`，要看渲染结果按 kubectl prune 同样的输出规则处理」，§24 的校验命令改为 `docker compose config --quiet`。
+- 第 21 节验证清单里的 `pip config list`、`go env GOPROXY` 会原样回显配置值：源 URL 里嵌入凭据时明文进输出（夹具实测 `https://user:fixture-secret-…@…` 完整打印）——补一句「别贴进日志/transcript，先脱敏再记录」。
+- 第 20 节遗留项清理命令缺必填参数：`orca worktree rm`、`orca orchestration worker-stop`/`worker-release` 裸跑分别报 `Missing required --worktree` / `Missing required --dispatch`（Orca 1.4.296 实测），补上 `--worktree <selector>` 与 `--dispatch <dispatch_id>`；`orca terminal close` 裸用在用户终端可用，不改。
+- 第 24 节 `docker logs --tail` 缺参数：裸跑报 `flag needs an argument: --tail`（Docker 29.10.1 实测），改为 `docker logs --tail <行数> <容器>`。
 - `README.md:52` 与 `docs/quickstart.md:44` 把「不搭文档门禁/守卫」的出处指到第 17 节：该规则实际在正文第 6 节「怎么算做完了」（`AGENTS.md:139`「别为文档单独搭门禁/守卫脚本」）。两处引用改指第 6 节。
 - `docs/quickstart.md` 与 `README.md` 的 Claude Code 用户级加载说明只提了 `~/.claude/CLAUDE.md`：用户级还会加载 `~/.claude/rules/` 下的规则文件（官方 memory 文档「User-level rules」：personal rules in `~/.claude/rules/` apply to every project；同页把 `~/.claude/CLAUDE.md` 与 `~/.claude/rules/` 并称 user-scope memory files），两处改为写清这两个来源，并按目录表述（不写死 `*.md` 通配）；导入写进 `~/.claude/rules/` 下不带 `paths` 的 `.md` 规则文件同样生效，两处注明 `CLAUDE.md` 是推荐写法；并补 Cowork 桌面会话会跳过解析到会话工作目录外的导入（`~/.agents/` 通常在其外）。`.agents/` 不会自动读、必须显式 `@` 导入的结论不变。
 
