@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+> PR：[#54](https://github.com/MisonL/ai-agent-playbook/pull/54)
+
+### Fixed
+- 第 26/27 节单页抓取路由冲突：§26 原写「单页或少量页面的抓取走浏览器」，§27 又写 `firecrawl scrape` 抓单页、已知 URL 用 `WebFetch`/`keenable fetch`。§26 改为按场景分三类——需要登录态/点击交互的走浏览器（Orca 内嵌入式优先）、只读已知 URL 正文用 `WebFetch`/`keenable fetch`、批量/爬站/结构化抽取用 `firecrawl`；§27 的交互单页改指第 26 节优先级；§30 常见坑表同步改为按第 26 节分流（原写「单页走浏览器」）。
+- `docs/quickstart.md` 密钥扫描通过标准补退出码判据：`rg` 退出码 1 才是没有命中，2 及以上表示扫描本身出错（软链环、权限、路径），按未完成处理（夹具：软链环时 stdout 有命中行、rc=2）。
+- 第 27 节「监控网页变化」拆开写：固定 URL/页面变化用 `firecrawl monitor create --page`，按主题盯新闻/新页面用 `keenable monitors create '<topic>'`（Keenable 0.9.0 `monitors --help` 只接受主题、无 `--page`；`firecrawl monitor create --help` 有 `--page <url>`）。
+- 第 25 节 worker 重试的放置说明按 Orca 1.4.299 `worker-start --help` 修正：`--retry-of` 同机默认复用被重试 Dispatch 的工作区（不带 `--worktree`/`--terminal`，工作区没了会失败）；换工作区或换机器才显式给 `--worktree`（新建再加对的 `--repo`），从别处发起要回到原机器带同一个 `--on`；版本不确定时也建议显式给 `--worktree`，避免在旧版本上落错工作区。原「放置不会继承」与当前帮助相反。
+- `docs/quickstart.md`「第一次走不通，说明流程对现在的项目太重」限定为流程本身卡住（要求项目里没有的 CI 检查、强制走没人能做的评审），并按第 2 步口径降到项目实际能承担的级别；真实的测试/构建失败要先按正文查根因修好，不能当流程问题砍掉。
+- `docs/quickstart.md` 第 1 步「这一步不做，下面哪条都落空」限定为导入这一步（全局或单项目任选一种），并把「先把手册放到 `~/.agents/AGENTS.md`」限定为全局使用——单项目直接合并进项目 `AGENTS.md`，不再把全局文件说成唯一前提。
+- `docs/quickstart.md`「要看哪节，回 README 的目录」改指 `AGENTS.md#目录`：完整 31 节目录在 AGENTS.md，README 只有六部分概览。
+- `docs/quickstart.md` 第 6 节守卫措辞补「单独」与既有要求例外（仓库已有要求就跟着走），与正文原意一致。
+- `README.md` 复制示例改为 `if/else`（目标不存在才 `cp`），避免原示例在已有目标时 `exit 1` 退出用户当前 shell（夹具复现）；提示从「只做检测」改为「先检测再复制」，不再漏述新路径会复制。
+- `README.md` 推广链接恢复「含返佣：`aff` 参数会随点击发给服务商」披露：v1.1 changelog 记录过该标注，v1.2.0（9c3e970）移除后未再说明，链接仍带 `aff`。
+
 ## [v1.2.11] - 2026-12-09
 
 > PR：[#53](https://github.com/MisonL/ai-agent-playbook/pull/53)

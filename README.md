@@ -85,13 +85,13 @@ flowchart LR
 DEST=/path/to/your-project/AGENTS.md
 if [ -e "$DEST" ] || [ -L "$DEST" ]; then
   echo "$DEST 已存在：先自己备份，再对照着挑要采用的条目，别整份覆盖。"
-  exit 1
+else
+  cp AGENTS.md "$DEST"
 fi
-cp AGENTS.md "$DEST"
 ```
 
 > [!WARNING]
-> 已有 `AGENTS.md` 的项目里，直接 `cp` 会静默丢掉原有约定。上面这条只做检测：目标已经存在（文件、目录或软链都算）就停下，不碰它；备份和合并由你自己做。
+> 已有 `AGENTS.md` 的项目里，直接 `cp` 会静默丢掉原有约定。上面这条先检测再复制：目标已经存在（文件、目录或软链都算）就停下，不碰它；不存在才 `cp`。备份和合并由你自己做。
 
 > [!TIP]
 > 不要整份照搬。先读「总则与做事方式」和「安全与数据」，其余按任务查。
@@ -116,7 +116,7 @@ cp AGENTS.md "$DEST"
 
 #### 推广
 
-> 推广链接：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`。「缓存命中率 99.97%+」不是服务商宣传口径，是作者自己账号的实测值：2026-12-03 的 `deepseek-v4.1-flash` 请求，逐次缓存命中率在 99%–100%，多数是 100%。
+> 推广链接（含返佣：`aff` 参数会随点击发给服务商）：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`。「缓存命中率 99.97%+」不是服务商宣传口径，是作者自己账号的实测值：2026-12-03 的 `deepseek-v4.1-flash` 请求，逐次缓存命中率在 99%–100%，多数是 100%。
 
 ![StraitAPI 用量面板：2026-12-03 的 deepseek-v4.1-flash 请求逐次缓存命中 99%–100%](assets/straitapi-usage-cache.jpg)
 
