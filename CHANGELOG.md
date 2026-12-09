@@ -2,7 +2,9 @@
 
 本文件记录对外可见的变更。分类用 Keep a Changelog，版本号遵循 SemVer。
 
-## [Unreleased]
+## [v1.2.10] - 2026-12-09
+
+> PR：[#51](https://github.com/MisonL/ai-agent-playbook/pull/51)
 
 ### Fixed
 - 第 8 节 dry-run 清单与第 24 节的 `docker compose config` 会展开 `.env` 和环境变量，带凭据的值以明文进输出（夹具实测：`API_KEY: fixture-secret-9f2c`，Docker Compose v5.8.1）——§8 改为「只做校验用 `docker compose config --quiet`」，§24 改为 `docker compose config --quiet`；`--quiet` 只压 stdout，校验错误仍可能把插值后的值写进 stderr（夹具：`mem_limit: ${PW}` 报 `invalid size: 'fixture-secret-9f2c'`），两处都注明任何输出按 kubectl prune 同样的规则处理（不记录的终端或先脱敏）。
