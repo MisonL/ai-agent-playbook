@@ -205,7 +205,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 - 解析真实绝对路径；拒绝 `/`、`$HOME`、盘根、仓库根、工作区外路径。
 - 变量必须非空；`set -u`；路径加引号；`rm --`；`cd "$DIR" || exit 1`。
-- 先 dry-run：`terraform plan`、`kubectl diff`（apply/update 前；`apply --prune` 时带上同样的 prune 选项——`--prune`、`--prune-allowlist`、selector，否则被 prune 掉的资源不在 diff 里；`--prune` 会把将被删除的 Secret 原文打印出来，diff 的脱敏只覆盖普通 diff 路径——这类预览要在不记录输出的终端里由人跑，或先脱敏再进日志/transcript（§16 要求记录输出，事后别贴不够）；源码对列举 prune 资源失败只打 `pruning failed and could not be evaluated` 警告后继续，看到该警告就停下，拿到完整预览前别 apply；prune 删除同样会级联删掉依赖对象（ReplicaSet/Pod 等），预览不含这些，apply 前先单独确认）、`kubectl delete --dry-run=server`（只预览删除请求，不模拟级联回收——ReplicaSet/Pod 等依赖对象先单独确认）、`rsync --dry-run`、`docker compose config`、SQL `EXPLAIN` 或事务回滚。
+- 先 dry-run：`terraform plan`、`kubectl diff`（apply/update 前；`apply --prune` 时带上同样的 prune 选项——`--prune`、`--prune-allowlist`、selector，否则被 prune 掉的资源不在 diff 里；`--prune` 会把将被删除的 Secret 原文打印出来，diff 的脱敏只覆盖普通 diff 路径——这类预览要在不记录输出的终端里由人跑，或先脱敏再进日志/transcript（§16 要求记录输出，事后别贴不够）；源码对列举 prune 资源失败只打 `pruning failed and could not be evaluated` 警告后继续，看到该警告就停下，拿到完整预览前别 apply；prune 删除同样会级联删掉依赖对象（ReplicaSet/Pod 等），预览不含这些，apply 前先单独确认）、`kubectl delete --dry-run=server`（只预览删除请求，不模拟级联回收——ReplicaSet/Pod 等依赖对象先单独确认）、`rsync --dry-run`、`docker compose config`（会展开 `.env` 和环境变量，带凭据的值明文进输出——只做校验用 `docker compose config --quiet`，要看渲染结果按上面 kubectl prune 同样的输出规则处理）、SQL `EXPLAIN` 或事务回滚。
 - 打印“环境 + 目标 + 影响行数/文件数”，人确认后再跑。
 - agent 模式下禁用 `--force`、`--yes`、`-y`、`--auto-approve`、`--skip-final-snapshot`、`--accept-data-loss`。
 
@@ -693,7 +693,7 @@ Claude Code、Codex、dsh 这类长驻会话，通常有磁盘会话和 resume�
 
 自己起的服务、隧道、浏览器、后台任务，都要想好怎么停、怎么清。任务结束，把临时进程、临时文件、锁和临时 profile 收干净。
 
-开发过程中的遗留项也要收：合并或放弃的 worktree 用 `orca worktree rm` 清掉；跑完的 Orca worker 用 `orca orchestration worker-stop` 或 `orca orchestration worker-release` 收掉，别让它一直开着；harness 自带的 subagent 用完就停，别让它在后台挂着；终端用 `orca terminal close` 关掉，别留一堆空终端。只清自己的，别动别人的；worktree 里还有没合并的改动，先确认再删。
+开发过程中的遗留项也要收：合并或放弃的 worktree 用 `orca worktree rm --worktree <selector>` 清掉；跑完的 Orca worker 用 `orca orchestration worker-stop --dispatch <dispatch_id>` 或 `orca orchestration worker-release --dispatch <dispatch_id>` 收掉，别让它一直开着；harness 自带的 subagent 用完就停，别让它在后台挂着；终端用 `orca terminal close` 关掉，别留一堆空终端。只清自己的，别动别人的；worktree 里还有没合并的改动，先确认再删。
 
 定时和清理任务别太勤，通常一天一次够了。脚本要有总预算、阶段日志，失败要看得见；等待用事件或通知，别空转。
 
@@ -733,7 +733,7 @@ nvm、pyenv、asdf 这些版本管理器的环境要进 PATH。脚本用登录 s
 
 Windows 上只要用 PowerShell，就用 7+ 的 `pwsh`，别用系统自带的 5.1。装最新版：`winget install --id Microsoft.PowerShell --source winget`；装完 `pwsh -v` 或 `$PSVersionTable.PSVersion` 确认。Windows Terminal / VS Code 里给 `pwsh.exe` 建 profile，脚本用 `pwsh -NoProfile -File` 跑；SSH 多的场景仍可以用 Git Bash，两者按场景选。只有老模块强制 5.1 时，才单独用 `powershell.exe`，别把默认终端退回去。
 
-换完验证一下：`pip config list`、`npm config get registry`、`go env GOPROXY`、`cargo -V`、`apt update` 或 `dnf makecache`。卸载或替换命令后先 `hash -r`（或开新 shell）再验——bash 的 `command -v`/`type` 会命中已删命令的哈希缓存，照样打印旧路径（Ubuntu 24.04 实测）。镜像可能同步滞后，找不到包先换官方源试；系统源要匹配发行版和版本，别混用。
+换完验证一下：`pip config list`、`npm config get registry`、`go env GOPROXY`、`cargo -V`、`apt update` 或 `dnf makecache`。`pip config list`、`go env GOPROXY` 这类会原样回显配置值——源 URL 里嵌了凭据（`https://user:pass@…`）时明文进输出，别贴进日志/transcript，先脱敏再记录。卸载或替换命令后先 `hash -r`（或开新 shell）再验——bash 的 `command -v`/`type` 会命中已删命令的哈希缓存，照样打印旧路径（Ubuntu 24.04 实测）。镜像可能同步滞后，找不到包先换官方源试；系统源要匹配发行版和版本，别混用。
 
 网络检查带超时。改完 DNS/hosts 要验证实际解析路径，系统解析器可能绕过代理或容器里的 hosts。
 
@@ -837,13 +837,13 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 给容器加资源边界：`--cpus`、`--memory`、`--pids-limit`。`docker stats` 在高压下会失真，Docker Desktop 里看到的还是 VM 的数；判断整机压力以宿主机 `ps` 为准。
 
-日志用 `docker logs --tail` 或 `docker compose logs`，别把日志当数据库；配 log rotation，别让容器把磁盘写满。
+日志用 `docker logs --tail <行数> <容器>` 或 `docker compose logs`，别把日志当数据库；配 log rotation，别让容器把磁盘写满。
 
 卷就是数据。删容器前先确认数据在 bind mount 还是 named volume；`docker compose down -v`、`docker volume prune`、`docker system prune -a --volumes` 都可能删数据，先备份、先看清单。
 
 镜像别拿 `latest` 上生产，固定 tag 或 digest。Dockerfile 用多阶段构建、`.dockerignore`、非 root 用户、固定基础镜像；构建前看上下文大小。
 
-改 compose 先跑 `docker compose config` 校验，别让缩进或变量错误把栈带下去；profile 别默认全开，只起需要的服务。
+改 compose 先跑 `docker compose config --quiet` 校验（不带 `--quiet` 会展开 `.env`、凭据明文进输出），别让缩进或变量错误把栈带下去；profile 别默认全开，只起需要的服务。
 
 密钥别写进 Dockerfile、compose 的 `environment` 或镜像层；用 env_file（权限收紧）、secret 或运行时注入。`docker inspect` 能看到环境变量，别把敏感值放进去。
 
