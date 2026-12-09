@@ -4,7 +4,9 @@
 
 ## [Unreleased]
 
-> PR：[#52](https://github.com/MisonL/ai-agent-playbook/pull/52)
+## [v1.2.11] - 2026-12-09
+
+> PR：[#53](https://github.com/MisonL/ai-agent-playbook/pull/53)
 
 ### Fixed
 - 第 8 节 dry-run 的 `docker compose config --quiet` 原写「只做校验、不输出」会让人以为输出可直接记录：改为「只压 stdout、不压 stderr，校验错误仍可能带出插值后的值；不带 `--quiet` 还会在 stdout 展开 `.env` 和凭据明文」，输出按 kubectl prune 同样的规则处理；同句「§16 要求记录输出」引用改正——记录命令输出在第 8 节「代理和沙箱」，§16 管的是日志脱敏。
