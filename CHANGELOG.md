@@ -5,7 +5,7 @@
 ## [Unreleased]
 
 ### Fixed
-- 第 8 节 dry-run 清单与第 24 节的 `docker compose config` 会展开 `.env` 和环境变量，带凭据的值以明文进输出（夹具实测：`API_KEY: fixture-secret-9f2c`，Docker Compose v5.8.1）——§8 改为「只做校验用 `docker compose config --quiet`，要看渲染结果按 kubectl prune 同样的输出规则处理」，§24 的校验命令改为 `docker compose config --quiet`。
+- 第 8 节 dry-run 清单与第 24 节的 `docker compose config` 会展开 `.env` 和环境变量，带凭据的值以明文进输出（夹具实测：`API_KEY: fixture-secret-9f2c`，Docker Compose v5.8.1）——§8 改为「只做校验用 `docker compose config --quiet`」，§24 改为 `docker compose config --quiet`；`--quiet` 只压 stdout，校验错误仍可能把插值后的值写进 stderr（夹具：`mem_limit: ${PW}` 报 `invalid size: 'fixture-secret-9f2c'`），两处都注明任何输出按 kubectl prune 同样的规则处理（不记录的终端或先脱敏）。
 - 第 21 节验证清单里的 `pip config list`、`go env GOPROXY` 会原样回显配置值：源 URL 里嵌入凭据时明文进输出（夹具实测 `https://user:fixture-secret-…@…` 完整打印）——补一句「别贴进日志/transcript，先脱敏再记录」。
 - 第 20 节遗留项清理命令缺必填参数：`orca worktree rm`、`orca orchestration worker-stop`/`worker-release` 裸跑分别报 `Missing required --worktree` / `Missing required --dispatch`（Orca 1.4.296 实测），补上 `--worktree <selector>` 与 `--dispatch <dispatch_id>`；`orca terminal close` 裸用在用户终端可用，不改。
 - 第 24 节 `docker logs --tail` 缺参数：裸跑报 `flag needs an argument: --tail`（Docker 29.10.1 实测），改为 `docker logs --tail <行数> <容器>`。
