@@ -118,7 +118,7 @@ fi
 
 #### 推广
 
-> 推广链接（含返佣：`aff` 参数会随点击发给服务商）：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`。「缓存命中率 99.97%+」不是服务商宣传口径，是作者自己账号的实测值：2026-12-03 的 `deepseek-v4.1-flash` 请求，逐次缓存命中率在 99%–100%，多数是 100%。
+> 推广链接：[StraitAPI](https://straitapi.com/sign-up?aff=IPPT&utm_source=github&utm_medium=readme&utm_campaign=ai-agent-playbook&utm_content=model-section) — API 中转站，主打 `deepseek-v4.1-flash`。「缓存命中率 99.97%+」不是服务商宣传口径，是作者自己账号的实测值：2026-12-03 的 `deepseek-v4.1-flash` 请求，逐次缓存命中率在 99%–100%，多数是 100%。
 
 ![StraitAPI 用量面板：2026-12-03 的 deepseek-v4.1-flash 请求逐次缓存命中 99%–100%](assets/straitapi-usage-cache.jpg)
 
