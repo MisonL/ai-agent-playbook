@@ -87,12 +87,13 @@ mkdir -p "$(dirname "$DEST")"
 if [ -e "$DEST" ] || [ -L "$DEST" ]; then
   echo "$DEST 已存在：先自己备份，再对照着挑要采用的条目，别整份覆盖。"
 else
-  tmp="$DEST.tmp.$$"
-  cp AGENTS.md "$tmp" && ln "$tmp" "$DEST" && rm -f "$tmp"
+  tmp=$(mktemp "$(dirname "$DEST")/.AGENTS.md.XXXXXX") &&
+    cp AGENTS.md "$tmp" && ln "$tmp" "$DEST" 2>/dev/null
+  rm -f "$tmp"
 fi
 ```
 
-成功时没有输出，只在目标路径生成文件；目标已存在则打印提示、不复制。复制先落到同目录临时文件，再用 `ln` 原子创建目标——中断或并发都不会留下半份文件或覆盖已有文件。全局装完再在 `~/.claude/CLAUDE.md` 写一行 `@~/.agents/AGENTS.md`（见上表）。
+成功时没有输出，只在目标路径生成文件；目标已存在则打印提示、不复制。复制先落到同目录的 `mktemp` 临时文件，再用 `ln` 原子创建目标——中断或并发都不会留下半份目标或覆盖已有文件；临时文件无论成败都会删掉。全局装完再在 `~/.claude/CLAUDE.md` 写一行 `@~/.agents/AGENTS.md`（见上表）。
 
 > [!WARNING]
 > 上面这条装的是全局 `~/.agents/AGENTS.md`。**项目级不要整份复制**：Codex 项目级指令链默认共享 32 KiB 预算（`project_doc_max_bytes` 可调；多层项目文件共用，整份约 95 KB 会超限截断并提示），Claude Code 项目级默认读 `CLAUDE.md`（读 `AGENTS.md` 的条件和例外见 [quickstart](docs/quickstart.md) 第 1 步）——按上表挑要采用的条目合并。目标已存在（文件、目录或软链都算）就停下，不碰它。备份和合并由你自己做。

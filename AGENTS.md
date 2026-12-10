@@ -499,7 +499,7 @@ GitHub 用 `gh`（`gh pr view/checks/diff/review`），GitLab 用 `glab` 或 API
 
 #### 版本号
 
-用 SemVer：`MAJOR.MINOR.PATCH`。不兼容的改动升 MAJOR，加功能升 MINOR，修 bug 升 PATCH。PATCH 为 0 时 git tag 或展示别名可以写成 `vMAJOR.MINOR`（如 `v1.1`），但包和注册表里的版本值本身要写全 `1.1.0`——SemVer 解析器不接受两段式；同一个渠道内部只能有一种写法——tag 之间统一（都 `v1.1` 或都 `v1.1.0`）、包/注册表版本之间统一，跨渠道两种形态并存是正常的；仓库自己定用哪种，并写进 changelog。0.x 阶段 API 可以变，但要在 changelog 里说清楚。预发布用 `1.2.3-beta.1`，npm 发到 `next` 或 `beta`，别直接盖 `latest`。
+用 SemVer：`MAJOR.MINOR.PATCH`。不兼容的改动升 MAJOR，加功能升 MINOR，修 bug 升 PATCH。PATCH 为 0 时 git tag 或展示别名可以写成 `vMAJOR.MINOR`（如 `v1.1`），但包和注册表里的版本值本身要写全 `1.1.0`——SemVer 解析器不接受两段式；同一个渠道内部同一版本不混写两种形态：包/注册表版本一律三段；tag 用三段式（`v1.1.0`、`v1.1.1`），选了两段式 tag 的仓库只在 PATCH 为 0 时写 `v1.1`，PATCH 不为 0 仍是三段（`v1.1.1`）；仓库自己定用哪种，并写进 changelog。0.x 阶段 API 可以变，但要在 changelog 里说清楚。预发布用 `1.2.3-beta.1`，npm 发到 `next` 或 `beta`，别直接盖 `latest`。
 
 版本号在所有地方保持一致：`package.json`、lockfile、tag、changelog、文档。打 tag 用 annotated tag（`git tag -a v1.2.3 -m "v1.2.3"`），别移动或删除已经发布的 tag。
 
@@ -941,7 +941,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态查询、浏览器连接、远程仓库操作或专用工具时才用；本地 CLI、官方文档、项目源码能做的，别因为名字像就假定有 MCP。
 
-需要 OAuth/MCP 登录时，别在非交互会话里硬跑；起一个可见终端完成登录，再回来用。没配置或没完成认证的 MCP 服务器，其工具不可调用；已配置但仍在连接时，Claude 会等它连上再继续（交互会话里连接失败可用 `/mcp` 重连）；已连接且声明 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表。新登录的 MCP 工具可以用 `claude -p --strict-mcp-config --mcp-config ~/.claude.json` 子进程代调。
+需要 OAuth/MCP 登录时，别在非交互会话里硬跑；起一个可见终端完成登录，再回来用。没配置或没完成认证的 MCP 服务器，其工具不可调用；已配置但仍在连接、且当前请求需要它的工具时，Claude 会等它连上再继续（交互会话里连接失败可用 `/mcp` 重连）；已连接且声明 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表。新登录的 MCP 工具可以用 `claude -p --strict-mcp-config --mcp-config ~/.claude.json` 子进程代调。
 
 子代理默认只做独立的只读探索、检索和核验，不改文件、环境、进程、网络服务或版本控制状态。主代理负责取舍、编辑和最终验证，出处和没覆盖到的地方要留着。
 
