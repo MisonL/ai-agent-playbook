@@ -144,7 +144,7 @@ Claude Code、Codex 按安装位置加载这一份（全局导入或项目根，
 
 真数据库、网络、浏览器、外部渠道，要分清楚是离线验证、隔离环境验证，还是真渠道验收。Fake 和 Stub 不能代替真契约。
 
-查端口和 HTTP 记得带超时：macOS 用 `nc -G <秒数>`（`-G` 是 TCP 连接超时；`-w` 是连接和 stdin 的空闲超时，不限建连），Linux 按所装实现用 `-w`，Windows 用 `Test-NetConnection`（它没有超时参数，自动化里在外层限时）；`curl --connect-timeout`、`--max-time` 两边都能用（Windows PowerShell 5.1 的 `curl` 是别名，要写 `curl.exe`，见 §22）。别把没超时的 `lsof` 或 `Get-NetTCPConnection` 塞进 hook 或高频路径。
+查端口和 HTTP 记得带超时：只检查端口是否 listen 时用 `nc -z`（零 I/O 扫描，连上就退出，不会等 I/O）——macOS 用 `nc -G <秒数> -z`（`-G` 是 TCP 连接超时；`-w` 是连接和 stdin 的空闲超时，不限建连），Linux 按所装实现用 `nc -w <秒数> -z`；需要总时限时外面再套超时。Windows 用 `Test-NetConnection`（它没有超时参数，自动化里在外层限时）；`curl --connect-timeout`、`--max-time` 两边都能用（Windows PowerShell 5.1 的 `curl` 是别名，要写 `curl.exe`，见 §22）。别把没超时的 `lsof` 或 `Get-NetTCPConnection` 塞进 hook 或高频路径。
 
 验证命令别直接接 `| tail`、`| head`、`| grep` 看结果——你拿到的是管道**末端**命令的退出码：`tail`/`head` 正常读完就是 0，被测命令失败也看不出来（参数写错这类自身错误才会非 0）；`grep` 无匹配返 1，匹配到就返 0，同样会把上游的失败盖掉。要么 `set -o pipefail`，要么先把输出写进日志、单独取 `$?`，再去 tail 那个日志；PowerShell 看 `$LASTEXITCODE`。报「通过」之前，先确认那个 0 来自被测命令本身。
 
@@ -744,7 +744,7 @@ Windows 上只要用 PowerShell，就用 7+ 的 `pwsh`，别用系统自带的 5
 | 要做的事 | macOS / Linux | Windows |
 | --- | --- | --- |
 | 看进程 | `ps` | `Get-Process` / 任务管理器 |
-| 看端口 | `lsof -i`、`nc -G`（macOS）；Linux 按实现用 `nc -w` | `Get-NetTCPConnection` / `Test-NetConnection` |
+| 看端口 | `lsof -i`；只查是否 listen 用 `nc -G <秒数> -z`（macOS）/ `nc -w <秒数> -z`（Linux，按实现） | `Get-NetTCPConnection` / `Test-NetConnection` |
 | 杀进程 | `kill` / `pkill` | `Stop-Process` / `taskkill` |
 | 找文件 | `find` / `rg --files` | `Get-ChildItem` / `rg --files` |
 | 看内存和 swap | `vm_stat` / `free` | 任务管理器 / `Get-CimInstance Win32_OperatingSystem` |
