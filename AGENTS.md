@@ -813,7 +813,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 第一次连先核对指纹，别关 `StrictHostKeyChecking`；known_hosts 变了先查清楚，别直接删。
 
-自动化命令加超时，例如 `ssh -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 host 'cmd'`；`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层套 `timeout`（macOS 默认没有，装 coreutils 后用 `gtimeout`）：`timeout 60 ssh …`（它只限本地 `ssh` 进程，远端命令要限时就在远端也套一层 `timeout`，如 `ssh host 'timeout 60 cmd'`，并确认没有残留进程）；别让一条 SSH 卡住整个流程。
+自动化命令加超时，例如 `ssh -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 host 'cmd'`；`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层套 `timeout`（macOS 默认没有，装 coreutils 后用 `gtimeout`）：`timeout 60 ssh …`（它只限本地 `ssh` 进程，远端命令要限时就在远端也套一层 `timeout`，如 `ssh host 'timeout -k 5 60 cmd'`（`-k` 让忽略 SIGTERM 的进程在宽限期后被强杀），并确认没有残留进程）；别让一条 SSH 卡住整个流程。
 
 传文件先用 `rsync -av --dry-run -- <源> <目标>` 看清单，确认再跑；排除 `.git`、`node_modules`、缓存、构建产物和密钥；覆盖远程配置前先备份。
 
