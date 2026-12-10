@@ -23,7 +23,7 @@
 - **PowerShell**：它是独立的权限工具，`Bash(...)` 规则管不到；这份清单另写了几条 `PowerShell(Remove-Item ...)`，同样只是绊线。
 - **前置参数**：`git -C repo push --force` 这类把参数插在命令和子命令之间的写法只覆盖了常见几种。
 
-**反过来也会误伤预览**：`kubectl delete namespace x --dry-run=server`、`helm uninstall x --dry-run`、`git clean -fd --dry-run` 这些只预览不执行的写法同样命中规则。命令的**任何参数**恰好是 `FLUSHALL`（读的键名、`SET` 的值、`SADD` 的成员等）且命令带选项时（`redis-cli -h host GET FLUSHALL`、`redis-cli -h host SET status FLUSHALL`），仍会被 `Bash(redis-cli -* FLUSHALL*)` 命中；不带选项的命令不受影响——文本匹配分不出子命令和参数，这类误伤按绊线的代价接受。要在预览层面兜住：用 `kubectl get`/`helm get` 确认目标，真正的 dry-run 由人在自己的终端里跑，或由人临时移除对应规则——`kubectl diff` 比的是「应用清单会改成什么」，不是删除预览，替代不了。别为了放行 dry-run 弱化整族规则。
+**反过来也会误伤预览**：`kubectl delete namespace x --dry-run=server`、`helm uninstall x --dry-run`、`git clean -fd --dry-run` 这些只预览不执行的写法同样命中规则。命令的**任何参数**以 `FLUSHALL` 开头（读的键名、`SET` 的值、`SADD` 的成员等，恰好等于或以它开头都算）且命令带选项时（`redis-cli -h host GET FLUSHALL`、`redis-cli -h host SET status FLUSHALL`），仍会被 `Bash(redis-cli -* FLUSHALL*)` 命中；不带选项的命令不受影响——文本匹配分不出子命令和参数，这类误伤按绊线的代价接受。`Bash(docker system prune*)` 连 `docker system prune --help` 也命中；`Bash(aws rds delete-db-instance *)`、`Bash(aws s3 rb *)` 比第 8 节点名的选项更宽，是整个子命令族。要在预览层面兜住：用 `kubectl get`/`helm get` 确认目标，真正的 dry-run 由人在自己的终端里跑，或由人临时移除对应规则——`kubectl diff` 比的是「应用清单会改成什么」，不是删除预览，替代不了。别为了放行 dry-run 弱化整族规则。
 
 所以第 8 节的人工确认资源名、备份分离、最小权限、沙箱，一层都省不掉。Claude Code 自己的文档也把 Bash 规则定位成「覆盖 Claude 通常写出的那种调用」，明确说它不是围绕某个程序的安全边界。
 

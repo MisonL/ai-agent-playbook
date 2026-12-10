@@ -4,13 +4,13 @@
 
 ## [Unreleased]
 
-> PR：[#54](https://github.com/MisonL/ai-agent-playbook/pull/54)
+> PR：[#54](https://github.com/MisonL/ai-agent-playbook/pull/54)、[#56](https://github.com/MisonL/ai-agent-playbook/pull/56)、[#57](https://github.com/MisonL/ai-agent-playbook/pull/57)
 
 ### Fixed
 - 第 26/27 节单页抓取路由冲突：§26 原写「单页或少量页面的抓取走浏览器」，§27 又写 `firecrawl scrape` 抓单页、已知 URL 用 `WebFetch`/`keenable fetch`。§26 改为按场景分三类——需要登录态/点击交互的走浏览器（Orca 内嵌入式优先）、只读已知 URL 正文用 `WebFetch`/`keenable fetch`、批量/爬站/结构化抽取用 `firecrawl`；§27 的交互单页改指第 26 节优先级；§30 常见坑表同步改为按第 26 节分流（原写「单页走浏览器」）。
 - `docs/quickstart.md` 密钥扫描通过标准补退出码判据：`rg` 退出码 1 才是没有命中，2 及以上表示扫描本身出错（软链环、权限、路径），按未完成处理（夹具：软链环时 stdout 有命中行、rc=2）。
 - 第 27 节「监控网页变化」拆开写：固定 URL/页面变化用 `firecrawl monitor create`，示例补上必填的 `--name` 与 `--schedule`/`--cron`（安装版源码 `buildCreateBody` 校验，只给 `--page` 直接报错）；按主题盯新闻/新页面用 `keenable monitors create '<topic>'`（Keenable 0.9.0 `monitors --help` 只接受主题、无 `--page`）。
-- 第 25 节 worker 重试的放置说明按 Orca 1.4.299 `worker-start --help` 修正：`--retry-of` 同机默认复用被重试 Dispatch 的工作区（不带 `--worktree`/`--terminal`，工作区没了会失败）；需要钉住具体目标、跨机换工作区或版本不确定时，显式给 `--worktree` 指定原工作区（新建工作区再加对的 `--repo`），从别处发起要回到原机器带同一个 `--on`；旧版本不一定支持复用：1.4.205 上重试会落到调用者自己的工作区、主检出下会落到 main（上游 issue #21442；修复 PR 2026-12-05 合并，issue 12-07 关闭）。原「放置不会继承」与当前帮助相反。
+- 第 25 节 worker 重试的放置说明按 Orca 1.4.299 `worker-start --help` 修正：`--retry-of` 同机默认复用被重试 Dispatch 的工作区（不带 `--worktree`/`--terminal`，工作区没了会失败）；需要钉住同机具体工作区时显式给 `--worktree` 指定原工作区（新建工作区再加对的 `--repo`）；跨机重试时 `--worktree` 选目标机上的工作区、`--on` 指向目标机，从别处发起要回到原机器带同一个 `--on`；旧版本不一定支持复用：1.4.205 上重试会落到调用者自己的工作区、主检出下会落到 main（上游 issue #21442；修复 PR 2026-12-05 合并，issue 12-07 关闭）。原「放置不会继承」与当前帮助相反。
 - `docs/quickstart.md`「第一次走不通，说明流程对现在的项目太重」限定为流程本身卡住（要求项目里没有的 CI 检查、强制走没人能做的评审），并按第 2 步口径降到项目实际能承担的级别；真实的测试/构建失败要先按正文查根因修好，不能当流程问题砍掉。
 - `docs/quickstart.md` 第 1 步「这一步不做，下面哪条都落空」限定为导入这一步（全局或单项目任选一种），并把「先把手册放到 `~/.agents/AGENTS.md`」限定为全局使用——单项目直接合并进项目 `AGENTS.md`，不再把全局文件说成唯一前提。
 - `docs/quickstart.md`「要看哪节，回 README 的目录」改指 `AGENTS.md#目录`：完整 31 节目录在 AGENTS.md，README 只有六部分概览。
@@ -23,7 +23,7 @@
 - 第 6 节 `Test-NetConnection` 注明没有超时参数（自动化在外层限时）；第 23 节 SSH 超时说明补总时限：`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层套 `timeout`/`gtimeout`：`timeout 60 ssh …`（只限本地进程，远端要限时在远端也套 `timeout -k 5 60 …`，`-k` 只覆盖受管命令及其进程组；受管命令先退出时同组子进程也可能残留，逃逸的和同组的一起核对）。
 - 第 14 节两段式版本限定为 git tag 或展示别名（如 `v1.1`），包和注册表里的 SemVer 值要写全 `1.1.0`（解析器不接受两段式；包/注册表版本一律三段；tag 用三段式，选两段式 tag 的仓库只在 PATCH 为 0 时写 `v1.1`，PATCH 不为 0 仍是三段（`v1.1.1`））；npm 发布后核对预发布用 `npm view <pkg>@next version`（`npm view <pkg> version` 默认看 `latest`）。
 - 第 20 节收尾措辞：已结束的 worker 用 `worker-release` 释放终端，`worker-stop` 用于仍运行的 worker；第 24 节 `env_file` 注明不会替你收紧权限（源文件权限要自己设）、值仍进容器环境且 `docker inspect` 可见（不再把 env_file 列为密钥方案；要避开 inspect 用 secret 文件或其它不把值写进容器环境配置的方式）；第 22 节补 PowerShell 5.1 非 ASCII `.ps1` 的 UTF-8 BOM 例外，并注明 `Write-Host` 写信息流、可用 `6>&1` 重定向。
-- 第 27/30 节已知 URL 路由补 JS 重页面例外（与第 26 节对齐：JS 重用 `firecrawl scrape`）；第 27 节 `keenable monitors create '<topic>'` 主例补 `--every 1d`，注明不带 `--every`/`--cron` 不会按计划跑、手动补跑用 `keenable monitors trigger <monitor-id>`。
+- 第 27/30 节已知 URL 路由补 JS 重页面例外（与第 26 节对齐：JS 重用 `firecrawl scrape`）；第 27 节 `keenable monitors create '<topic>'` 主例补 `--every 1d`，注明不带 `--every`/`--cron` 不会按计划重复跑（`--once` 只能约一次）、手动补跑用 `keenable monitors trigger <monitor-id>`。
 - 第 28 节 MCP 工具列表说明更新：未配置或未认证的服务器工具不可调用；已配置但仍在连接且当前请求需要其工具时 Claude 会等待（交互会话可用 `/mcp` 重连）；已连接且声明 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表（子进程代调的用法保留）。
 - 第 18/30 节中断重开指回第 25 节的 `--task` + `--retry-of`（直接新开 spec 是新任务、原任务不结算）；第 5/20 节「迁移类改动只改配置」限定为配置搬迁和靠重启加载的运行配置（数据/表结构迁移按第 9、15 节）；第 31 节 `[Unreleased]` 表述改为「已完成、还没发布的对外可见变更」。
 - `docs/quickstart.md` 第 3 步改为「独立评审、修复并复评直到 P0~P2 清零 → 提 PR → PR 审查与 CI」，复评在提 PR 前、与第 13 节一致。
@@ -31,6 +31,8 @@
 - `docs/quickstart.md` 单项目安装行补 Claude Code 读取条件：项目里已有 `CLAUDE.md`（或 `.claude/CLAUDE.md`、`CLAUDE.local.md`）时 Claude Code 默认不读 `AGENTS.md`，要在已有的那份里写导入或把 Project instructions 设为 `claude-md-and-agents-md`，否则合并进去的规则不生效；导入路径按所在文件目录解析——根目录 `CLAUDE.md`/`CLAUDE.local.md` 用 `@AGENTS.md`，`.claude/CLAUDE.md` 用 `@../AGENTS.md`（探针实测 2.1.335：两处 `AGENTS.md` 并存时 `@AGENTS.md` 命中 `.claude/AGENTS.md`，只有根文件时才回退到项目根）。
 - `docs/quickstart.md` 暂存区扫描加 `-a`：暂存的二进制文件不加 `-a` 只打印 `Binary file … matches`、看不到匹配行，工作区已回退时无法核实暂存内容（夹具：无 `-a` 仅文件级提示，加 `-a` 打出 `b.dat:1:api_key = …`）。
 - `docs/quickstart.md` `-G` 历史扫描加 `--text`：不带它 `-G` 默认跳过二进制补丁，二进制里的值被换掉（`-S` 计数不变）就漏了（夹具：二进制文件里占位值换成真实密钥，无 `--text` 的 `-G` 0 条命中，加 `--text` 两条都选中）；`--text` 输出可能带出二进制内容，输出保护沿用本条原有说明。
+- 第七轮复核（内部一致性）：AGENTS.md 开头「会自动加载」改为「按安装位置加载」（全局导入或项目根，条件见 quickstart 第 1 步）；§6/§13 的 `git diff --cached` 检查补输出保护（命中密钥就是明文，按第 7 节在不记录输出的终端跑或先脱敏）；§11/§13 多路评审里的 Orca 改为「有 Orca 时」的执行方式、不再写成必选；§14 go/no-go 与 §30 常见坑的发布门槛由 P0/P1 对齐到 P0~P2（与 §15 生产门槛一致）；§25 `orca automations` 限定为跨轮次/定时/事件触发，当前会话里等终端退出/空闲用 `orca terminal wait`；README NOTE 合并两段，把 201 行压回 200 行内。
+- 第七轮复核（命令与外部事实）：§5/§22 macOS 查端口改用 `nc -G`（`-G` 是 TCP 连接超时；`-w` 是连接和 stdin 的空闲超时，不限建连），Linux 按所装实现用 `-w`；§28 `--mcp-config` 只读文件顶层的 `mcpServers`，`claude mcp add` 默认 local 作用域的服务在 `~/.claude.json` 项目条目下，改用只含所需服务的专用配置文件；§27 keenable 不带 `--every`/`--cron` 不会按计划重复跑（`--once` 只能约一次）；quickstart 输出说明区分 `git log` 打印补丁与 `git grep`/`rg` 打印匹配行；examples 的 Redis 误伤条件改为「参数以 `FLUSHALL` 开头」，并补 `docker system prune*`、aws 整族规则比 §8 点名的选项更宽的说明；`[Unreleased]` 的 PR 行补 #56，§25 worker 重试条目拆分同机钉工作区与跨机选目标机工作区。
 
 ## [v1.2.11] - 2026-12-09
 

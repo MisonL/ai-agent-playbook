@@ -2,7 +2,7 @@
 
 这份文件是给所有 agent 看的，也是给人看的。它不追求把每句话写成法条，只想把几件事说清楚：怎么接活、怎么改代码、怎么验证、怎么跟人协作、哪些线不能踩。
 
-Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能不注入全文，只在会话里提示它存在，由模型自己按需读取。项目自己的 AGENTS.md/CLAUDE.md 更具体，冲突的时候听项目和用户的。
+Claude Code、Codex 按安装位置加载这一份（全局导入或项目根，加载条件见 quickstart 第 1 步）；dsh 看 profile——默认可能不注入全文，只在会话里提示它存在，由模型自己按需读取。项目自己的 AGENTS.md/CLAUDE.md 更具体，冲突的时候听项目和用户的。
 
 记住一个顺序：用户当次说的话 > 项目约定 > 这份文件 > 工具默认行为。拿不准的时候按这个顺序来，并且把你的取舍说出来。
 
@@ -140,11 +140,11 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 遇到 flaky test 先定位原因，别靠反复重跑把它盖过去。
 
-提交前自己看一遍 `git status`、`git diff --cached --name-only` 和 `git diff --cached`，确认没有范围外的改动，没有密钥和大文件混进去（`git diff` 是工作区相对暂存区的差异，不是待提交的内容：暂存后把工作区改回去，它显示的是反向差异，暂存的改动仍会被提交——要看真正会提交的内容用 `git diff --cached`）。提交用普通 `git commit` 提交已核对的索引；`git commit -a` 和带路径的提交会从工作区取内容，先显式暂存再复核。
+提交前自己看一遍 `git status`、`git diff --cached --name-only` 和 `git diff --cached`，确认没有范围外的改动，没有密钥和大文件混进去（`git diff --cached` 命中密钥就是明文，输出保护按第 7 节：在不记录输出的终端跑或先脱敏；`git diff` 是工作区相对暂存区的差异，不是待提交的内容：暂存后把工作区改回去，它显示的是反向差异，暂存的改动仍会被提交——要看真正会提交的内容用 `git diff --cached`）。提交用普通 `git commit` 提交已核对的索引；`git commit -a` 和带路径的提交会从工作区取内容，先显式暂存再复核。
 
 真数据库、网络、浏览器、外部渠道，要分清楚是离线验证、隔离环境验证，还是真渠道验收。Fake 和 Stub 不能代替真契约。
 
-查端口和 HTTP 记得带超时：macOS/Linux 用 `nc -w`，Windows 用 `Test-NetConnection`（它没有超时参数，自动化里在外层限时）；`curl --connect-timeout`、`--max-time` 两边都能用（Windows PowerShell 5.1 的 `curl` 是别名，要写 `curl.exe`，见 §22）。别把没超时的 `lsof` 或 `Get-NetTCPConnection` 塞进 hook 或高频路径。
+查端口和 HTTP 记得带超时：macOS 用 `nc -G <秒数>`（`-G` 是 TCP 连接超时；`-w` 是连接和 stdin 的空闲超时，不限建连），Linux 按所装实现用 `-w`，Windows 用 `Test-NetConnection`（它没有超时参数，自动化里在外层限时）；`curl --connect-timeout`、`--max-time` 两边都能用（Windows PowerShell 5.1 的 `curl` 是别名，要写 `curl.exe`，见 §22）。别把没超时的 `lsof` 或 `Get-NetTCPConnection` 塞进 hook 或高频路径。
 
 验证命令别直接接 `| tail`、`| head`、`| grep` 看结果——你拿到的是管道**末端**命令的退出码：`tail`/`head` 正常读完就是 0，被测命令失败也看不出来（参数写错这类自身错误才会非 0）；`grep` 无匹配返 1，匹配到就返 0，同样会把上游的失败盖掉。要么 `set -o pipefail`，要么先把输出写进日志、单独取 `$?`，再去 tail 那个日志；PowerShell 看 `$LASTEXITCODE`。报「通过」之前，先确认那个 0 来自被测命令本身。
 
@@ -289,7 +289,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 要上多路时至少两路：单路 = 一个独立 subagent 或 worker 出报告，作者按下面的「看什么」自己再过一遍，不是作者一个人闷头看完就算。
 
 - 多个只读 subagent，各看一面：用户流程、信息层级、视觉一致性、可访问性、响应式、边界状态。
-- 再用 Orca `orca orchestration worker-start --spec '…' --agent <agent>` 起多个 worker（默认 Codex），重点看可实现性、数据/API 是否支持、性能、平台限制、异常和空状态。
+- 再用独立的 worker 机制起多个评审者（有 Orca 时用 `orca orchestration worker-start --spec '…' --agent <agent>`，默认 Codex；没有 Orca 就用项目自己的独立评审机制），重点看可实现性、数据/API 是否支持、性能、平台限制、异常和空状态。
 - 复杂设计可以再加产品、前端或真实用户；上多路时至少要有上面两路。
 
 每个评审者独立出报告，别互相抄结论。报告写清楚：问题在哪、影响什么、怎么改、什么级别。
@@ -378,7 +378,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 提交信息跟着仓库的规矩走；没有明确规矩，就用 Conventional Commits：`feat:`、`fix:`、`docs:`、`refactor:`、`test:`、`chore:`。标题用祈使句，正文写清楚为什么改、影响什么，关联 issue（`Closes #123` / `Refs #123`）。
 
-提交前 `git status` 和 `git diff --cached` 自己看一遍（暂存区里的才是会提交的；工作区差异用 `git diff` 另看），只 add 想提交的文件；`git commit -a` 和带路径的提交从工作区取内容，别用它们跳过已核对的索引。密钥、`.env`、本地配置、生成物、大二进制、IDE 文件，别提交。
+提交前 `git status` 和 `git diff --cached` 自己看一遍（暂存区里的才是会提交的；工作区差异用 `git diff` 另看；密钥命中的输出保护同第 6 节），只 add 想提交的文件；`git commit -a` 和带路径的提交从工作区取内容，别用它们跳过已核对的索引。密钥、`.env`、本地配置、生成物、大二进制、IDE 文件，别提交。
 
 提交邮箱用 GitHub noreply（`<id>+<username>@users.noreply.github.com`）；GitHub 设置里开“Keep my email addresses private”和“Block command line pushes that expose my email”；`git config user.email` 用它，别把真实邮箱写进 commit、README、package.json。上面说的是一次性的长期配置，不是临时手段。
 
@@ -454,7 +454,7 @@ review 期间别强推正在被 review 的分支。非得推，先知会 reviewe
 
 功能开发完，别急着提 PR。先评审，把问题挖出来。小项目或个人原型可以只做单路评审 + 核心自测；多人协作、对外发布或高风险改动再上多路评审。分级和 P0~P2 清零对所有项目都一样，按风险变的只是路数。
 
-要多路时至少两路独立视角：先用多个只读 subagent 分面查，再用 Orca `orca orchestration worker-start --spec '…' --agent <agent>` 起多个 worker（默认 Codex）做深度评审。复杂改动按正确性、安全、测试/回归、兼容性/性能分给不同的人看。
+要多路时至少两路独立视角：先用多个只读 subagent 分面查，再用独立的 worker 机制起多个评审者（有 Orca 时用 `orca orchestration worker-start --spec '…' --agent <agent>`，默认 Codex）做深度评审。复杂改动按正确性、安全、测试/回归、兼容性/性能分给不同的人看。
 
 每个评审者独立出报告，别共享中间结论，免得互相带偏。报告写清楚：问题在哪、影响什么、怎么复现、建议怎么修、什么级别。
 
@@ -546,7 +546,7 @@ monorepo 先定版本策略：统一版本还是各包独立；用 changesets �
 - 回滚：回滚步骤、数据回滚边界、谁有权拍板，写清楚并演练过。
 - 收尾：tag/Release/包版本一致；观察窗口结束；遗留 P3 和已知问题进下个版本。
 
-发布前开一次 go/no-go：任何 P0/P1 未清、迁移未演练、回滚不可用，直接 no-go。
+发布前开一次 go/no-go：任何 P0~P2 未清、迁移未演练、回滚不可用，直接 no-go。
 
 ### 15. 开发、构建、测试、预生产、生产
 
@@ -744,7 +744,7 @@ Windows 上只要用 PowerShell，就用 7+ 的 `pwsh`，别用系统自带的 5
 | 要做的事 | macOS / Linux | Windows |
 | --- | --- | --- |
 | 看进程 | `ps` | `Get-Process` / 任务管理器 |
-| 看端口 | `lsof -i` / `nc -w` | `Get-NetTCPConnection` / `Test-NetConnection` |
+| 看端口 | `lsof -i`、`nc -G`（macOS）；Linux 按实现用 `nc -w` | `Get-NetTCPConnection` / `Test-NetConnection` |
 | 杀进程 | `kill` / `pkill` | `Stop-Process` / `taskkill` |
 | 找文件 | `find` / `rg --files` | `Get-ChildItem` / `rg --files` |
 | 看内存和 swap | `vm_stat` / `free` | 任务管理器 / `Get-CimInstance Win32_OperatingSystem` |
@@ -873,7 +873,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo id:<repo-id>`（`--repo` 要精确的仓库选择器 `id:`/`name:`/`path:`，不接受项目名；同项目就地起省掉它）。先看有没有人在做，别重复开。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
 
-worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了，确认退出且失败原因已变化后，用 `orca orchestration worker-start --task <task_id> --retry-of <dispatch_id> --agent <agent>` 重试原任务（按 Orca 1.4.299 `worker-start --help`：同机默认复用被重试 Dispatch 的工作区——不带 `--worktree`/`--terminal`；工作区没了会失败。旧版本不一定支持复用：1.4.205 上重试会落到调用者自己的工作区，协调者在主检出时重试就会落到 main 上、有写入风险（上游 issue #21442；修复 PR 2026-12-05 合并，issue 12-07 关闭），所以版本不确定或要钉住具体工作区时，显式加 `--worktree` 指定原工作区，新建工作区再加对的 `--repo`；从别处发起、要回到原机器就带同一个 `--on`，钉住本机可加 `--environment local`）——直接拿原 spec 再开是一个新任务，原任务不结算，依赖它的步骤会一直卡着；原因没变（如主机不可达）就报告，别重试。不要因为一次额度、限流或网络错误就判定任务失败。
+worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了，确认退出且失败原因已变化后，用 `orca orchestration worker-start --task <task_id> --retry-of <dispatch_id> --agent <agent>` 重试原任务（按 Orca 1.4.299 `worker-start --help`：同机默认复用被重试 Dispatch 的工作区——不带 `--worktree`/`--terminal`；工作区没了会失败。旧版本不一定支持复用：1.4.205 上重试会落到调用者自己的工作区，协调者在主检出时重试就会落到 main 上、有写入风险（上游 issue #21442；修复 PR 2026-12-05 合并，issue 12-07 关闭），所以版本不确定或要钉住具体工作区时，显式加 `--worktree` 指定原工作区，新建工作区再加对的 `--repo`；从别处发起、要回到原机器就带同一个 `--on`，钉住本机可加 `--environment local`；换机器重试时 `--worktree` 选目标机上的工作区、`--on` 指向目标机）——直接拿原 spec 再开是一个新任务，原任务不结算，依赖它的步骤会一直卡着；原因没变（如主机不可达）就报告，别重试。不要因为一次额度、限流或网络错误就判定任务失败。
 
 调试插件别在开发目录里 `orca plugin dev load <目录>`/`reload`（包括 `--approve` 批准）；同 key 的线上插件会被最后加载的目录顶掉。worker spec 要明确禁止，截图用 build/check 的结果；恢复时先 `orca plugin dev unload <目录>` 再 `orca plugin dev load <生产目录>`。
 
@@ -881,7 +881,7 @@ worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispat
 
 看自己起的活和 PR 状态，用 `orca bot work list`，别只靠聊天记忆。
 
-定时、等待、事件触发用 `orca automations`，别用 sleep/poll 或自己的调度器。建之前先跑 `orca automations trigger-options`，看有哪些事件能用，再 create；别先建了再试。一个请求一个 automation，建完告诉用户它跑在哪、结果去哪。
+定时、跨轮次等待、事件触发用 `orca automations`（当前会话里等终端退出/空闲用 `orca terminal wait`），别用 sleep/poll 或自己的调度器。建之前先跑 `orca automations trigger-options`，看有哪些事件能用，再 create；别先建了再试。一个请求一个 automation，建完告诉用户它跑在哪、结果去哪。
 
 Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连上就给 Orca 的 Connect 提示，别要 token，别绕登录。
 
@@ -930,7 +930,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 - 深度研究、多源综合、实体/列表发现：用 `tvly`（Tavily）。`tvly research` 适合做研究报告，`tvly search` 适合多角度检索；它只有 `search`/`extract`/`crawl`/`map`/`research` 几类，没有专门的实体/清单子命令，找人找公司用它搜，或 `firecrawl search`。
 - 批量抓网页、爬整站、批量抽取、JS 重页面：用 `firecrawl`。`scrape` 抓单页（需要浏览器交互的单页按第 26 节的优先级来），`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`agent` 用 AI 直接抽结构化数据。需要登录的批量抓取用 `firecrawl interact`；单页的登录态操作按第 26 节的优先级来（Orca 内用嵌入式浏览器，其他环境用 `ego-browser`）。
 - 已知确切 URL：可以用 Claude Code 的 `WebFetch`，或者 `keenable fetch`（JS 重的页面按第 26 节用 `firecrawl scrape`）；但要遵守 robots、登录态和隐私边界。
-- 监控网页变化：固定 URL/页面变化用 `firecrawl monitor create --name <名字> --schedule "<如 every 30 minutes>" --page <url>`（`--name` 与 `--schedule`/`--cron` 都是必填，只给 `--page` 会直接报错）；按主题盯新闻/新页面用 `keenable monitors create '<topic>' --every 1d`（它只接受主题查询、没有 `--page`；不带 `--every`/`--cron` 不会按计划跑，手动补跑用 `keenable monitors trigger <monitor-id>`），按需选。
+- 监控网页变化：固定 URL/页面变化用 `firecrawl monitor create --name <名字> --schedule "<如 every 30 minutes>" --page <url>`（`--name` 与 `--schedule`/`--cron` 都是必填，只给 `--page` 会直接报错）；按主题盯新闻/新页面用 `keenable monitors create '<topic>' --every 1d`（它只接受主题查询、没有 `--page`；不带 `--every`/`--cron` 不会按计划重复跑（`--once` 只能约一次），手动补跑用 `keenable monitors trigger <monitor-id>`），按需选。
 - 一个工具失败或限流，就换另一个 CLI；这套 CLI 可用时不要回退到自带 `WebSearch`，也不要用 `WebFetch` 假装搜索。
 - 环境里确实没装这套 CLI，才用当前 harness 自带的搜索：先用 `command -v` 确认没装，装了但失败、限流、没 key 都不算「没有」，那种情况继续换 CLI 或直接报错。回退时说明用了哪个工具、为什么、结果来自哪里；别为了一个任务临时装一套检索栈。
 - 引用外部结论必须带 URL；区分“搜到的”“推断的”“没查到的”。API key 从环境变量读，别写进命令、日志或仓库。
@@ -941,7 +941,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态查询、浏览器连接、远程仓库操作或专用工具时才用；本地 CLI、官方文档、项目源码能做的，别因为名字像就假定有 MCP。
 
-需要 OAuth/MCP 登录时，别在非交互会话里硬跑；起一个可见终端完成登录，再回来用。没配置或没完成认证的 MCP 服务器，其工具不可调用；已配置但仍在连接、且当前请求需要它的工具时，Claude 会等它连上再继续（交互会话里连接失败可用 `/mcp` 重连）；已连接且声明 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表。新登录的 MCP 工具可以用 `claude -p --strict-mcp-config --mcp-config ~/.claude.json` 子进程代调。
+需要 OAuth/MCP 登录时，别在非交互会话里硬跑；起一个可见终端完成登录，再回来用。没配置或没完成认证的 MCP 服务器，其工具不可调用；已配置但仍在连接、且当前请求需要它的工具时，Claude 会等它连上再继续（交互会话里连接失败可用 `/mcp` 重连）；已连接且声明 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表。新登录的 MCP 工具可以用子进程代调：准备一份只含所需服务顶层 `mcpServers` 的配置文件，跑 `claude -p --strict-mcp-config --mcp-config <该文件>`（`--mcp-config` 只读文件顶层的 `mcpServers`；`claude mcp add` 默认 local 作用域的服务存在 `~/.claude.json` 的项目条目下，别把整份 `~/.claude.json` 当配置传——`--strict-mcp-config` 会跳过读不到的定义）。
 
 子代理默认只做独立的只读探索、检索和核验，不改文件、环境、进程、网络服务或版本控制状态。主代理负责取舍、编辑和最终验证，出处和没覆盖到的地方要留着。
 
@@ -1012,7 +1012,7 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 | 删库风险 | 变量为空/路径指错 + `--force`/`-v`/`destroy` | 默认拒绝；解析绝对路径；生产凭据隔离；备份分离；人工确认（确认的是命令和目标，不含被禁参数） |
 | 可观测性 | 新功能没日志没指标、日志带 PII | 关键路径有日志/指标/告警；脱敏；错误可定位 |
 | 发布 | 版本号/tag/changelog 对不上、npm 包带垃圾文件 | 版本一致；changelog 写用户能懂的；npm pack dry-run；CI 发布 |
-| 大版本发布 | 没清单、迁移没演练、回滚没试、监控没准备 | 逐项 checklist；go/no-go；P0/P1 未清不发布 |
+| 大版本发布 | 没清单、迁移没演练、回滚没试、监控没准备 | 逐项 checklist；go/no-go；P0~P2 未清不发布 |
 | 换源 | 个人镜像写进项目/CI、系统源版本对不上 | 只改用户级配置；公司源优先；备份并验证 |
 | 联网搜索 | 默认拿自带 `WebSearch` 当搜索引擎；JS 页面硬抓；不换工具 | 默认 keenable；深研 tvly；批量抓站/批量交互 firecrawl；已知 URL 用 WebFetch/keenable（JS 重用 firecrawl）；CLI 确实没装才回退自带搜索并说明来源 |
 | 内容生产 | 知识库/QA 按常识补步骤、配图按时间轴硬抽 | 先溯源原表/录屏；截断标注不补写；配图按步骤和画面内容选 |
