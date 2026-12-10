@@ -140,7 +140,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 遇到 flaky test 先定位原因，别靠反复重跑把它盖过去。
 
-提交前自己看一遍 `git status`、`git diff --cached --name-only` 和 `git diff --cached`，确认没有范围外的改动，没有密钥和大文件混进去（`git diff` 只看工作区相对暂存区的改动；暂存后又把工作区改回去，`git diff` 就看不到仍会被提交的内容）。
+提交前自己看一遍 `git status`、`git diff --cached --name-only` 和 `git diff --cached`，确认没有范围外的改动，没有密钥和大文件混进去（`git diff` 是工作区相对暂存区的差异，不是待提交的内容：暂存后把工作区改回去，它显示的是反向差异，暂存的改动仍会被提交——要看真正会提交的内容用 `git diff --cached`）。
 
 真数据库、网络、浏览器、外部渠道，要分清楚是离线验证、隔离环境验证，还是真渠道验收。Fake 和 Stub 不能代替真契约。
 
