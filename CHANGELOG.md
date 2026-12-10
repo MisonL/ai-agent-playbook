@@ -27,7 +27,7 @@
 - 第 28 节 MCP 工具列表说明更新：未配置或未认证的服务器工具不可调用；已配置但仍在连接且当前请求需要其工具时 Claude 会等待（交互会话可用 `/mcp` 重连）；已连接且声明 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表（子进程代调的用法保留）。
 - 第 18/30 节中断重开指回第 25 节的 `--task` + `--retry-of`（直接新开 spec 是新任务、原任务不结算）；第 5/20 节「迁移类改动只改配置」限定为配置搬迁和靠重启加载的运行配置（数据/表结构迁移按第 9、15 节）；第 31 节 `[Unreleased]` 表述改为「已完成、还没发布的对外可见变更」。
 - `docs/quickstart.md` 第 3 步改为「独立评审、修复并复评直到 P0~P2 清零 → 提 PR → PR 审查与 CI」，复评在提 PR 前、与第 13 节一致。
-- `README.md` 安装示例改为全局安装（`~/.agents/AGENTS.md` + `@` 导入说明），并注明项目级不要整份复制（Codex 项目级指令链默认共享 32 KiB，`project_doc_max_bytes` 可调，整份约 95 KB 会超限截断并提示；Claude Code 项目级默认读 `CLAUDE.md`，读 `AGENTS.md` 的条件和例外见 quickstart 第 1 步）；安装示例改为 `mktemp` 临时文件 + `ln` 原子发布（失败也会清理临时文件），避免中断或并发覆盖、不会留下半份目标；移除与 Orca 无关的 `workers-best-practices` 链接（三处）。
+- `README.md` 安装示例改为全局安装（`~/.agents/AGENTS.md` + `@` 导入说明），并注明项目级不要整份复制（Codex 项目级指令链默认共享 32 KiB，`project_doc_max_bytes` 可调，整份约 95 KB 会超限截断并提示；Claude Code 项目级默认读 `CLAUDE.md`，读 `AGENTS.md` 的条件和例外见 quickstart 第 1 步）；安装示例改为 `cp -n`（不覆盖已有文件）+ 成功后打印目标路径与 `shasum` 核对提示；中断可能留下不完整文件，说明里要求重跑前核对或删除；移除与 Orca 无关的 `workers-best-practices` 链接（三处）。
 
 ## [v1.2.11] - 2026-12-09
 
