@@ -499,7 +499,7 @@ GitHub 用 `gh`（`gh pr view/checks/diff/review`），GitLab 用 `glab` 或 API
 
 #### 版本号
 
-用 SemVer：`MAJOR.MINOR.PATCH`。不兼容的改动升 MAJOR，加功能升 MINOR，修 bug 升 PATCH。PATCH 为 0 时 git tag 或展示别名可以写成 `vMAJOR.MINOR`（如 `v1.1`），但包和注册表里的版本值本身要写全 `1.1.0`——SemVer 解析器不接受两段式；同一个渠道内部同一版本不混写两种形态：包/注册表版本一律三段；tag 用三段式（`v1.1.0`、`v1.1.1`），选了两段式 tag 的仓库只在 PATCH 为 0 时写 `v1.1`，PATCH 不为 0 仍是三段（`v1.1.1`）；仓库自己定用哪种，并写进 changelog。0.x 阶段 API 可以变，但要在 changelog 里说清楚。预发布用 `1.2.3-beta.1`，npm 发到 `next` 或 `beta`，别直接盖 `latest`。
+用 SemVer：`MAJOR.MINOR.PATCH`。不兼容的改动升 MAJOR，加功能升 MINOR，修 bug 升 PATCH。PATCH 为 0 时 git tag 或展示别名可以写成 `vMAJOR.MINOR`（如 `v1.1`），但包和注册表里的版本值本身要写全 `1.1.0`——SemVer 解析器不接受两段式；同一个渠道内部同一版本不混写两种形态：包/注册表版本一律三段；tag 用三段式（`v1.1.0`、`v1.1.1`），选了两段式 tag 的仓库只在稳定版 PATCH 为 0 时写 `v1.1`，PATCH 不为 0 仍是三段（`v1.1.1`），预发布保留完整版本和后缀（`v1.1.0-beta.1`）；仓库自己定用哪种，并写进 changelog。0.x 阶段 API 可以变，但要在 changelog 里说清楚。预发布用 `1.2.3-beta.1`，npm 发到 `next` 或 `beta`，别直接盖 `latest`。
 
 版本号在所有地方保持一致：`package.json`、lockfile、tag、changelog、文档。打 tag 用 annotated tag（`git tag -a v1.2.3 -m "v1.2.3"`），别移动或删除已经发布的 tag。
 
@@ -813,7 +813,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 第一次连先核对指纹，别关 `StrictHostKeyChecking`；known_hosts 变了先查清楚，别直接删。
 
-自动化命令加超时，例如 `ssh -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 host 'cmd'`；`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层套 GNU `timeout`（macOS 装 coreutils 后用 `gtimeout`；Windows 没有等价物，用进程等待的限时机制）：`timeout 60 ssh …`（它只限本地 `ssh` 进程，远端命令要限时就在远端也套一层 `timeout`，如 `ssh host 'timeout -k 5 60 cmd'`——`-k` 只覆盖受管命令及其进程组，逃逸的子进程仍要核对残留）；别让一条 SSH 卡住整个流程。
+自动化命令加超时，例如 `ssh -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 host 'cmd'`；`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层套 GNU `timeout`（macOS 装 coreutils 后用 `gtimeout`；Windows 没有等价物，用进程等待的限时机制）：`timeout 60 ssh …`（它只限本地 `ssh` 进程，远端命令要限时就在远端也套一层 `timeout`，如 `ssh host 'timeout -k 5 60 cmd'`——`-k` 只覆盖受管命令及其进程组，受管命令先退出时同组子进程也可能残留——逃逸的和同组的一起核对）；别让一条 SSH 卡住整个流程。
 
 传文件先用 `rsync -av --dry-run -- <源> <目标>` 看清单，确认再跑；排除 `.git`、`node_modules`、缓存、构建产物和密钥；覆盖远程配置前先备份。
 
