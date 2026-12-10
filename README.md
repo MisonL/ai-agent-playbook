@@ -82,18 +82,19 @@ flowchart LR
 | 团队使用 | 先对齐，再补项目特例；项目流程放项目 `AGENTS.md` 或项目级 skill |
 
 ```bash
-DEST=/path/to/your-project/AGENTS.md
+DEST="$HOME/.agents/AGENTS.md"
+mkdir -p "$(dirname "$DEST")"
 if [ -e "$DEST" ] || [ -L "$DEST" ]; then
   echo "$DEST 已存在：先自己备份，再对照着挑要采用的条目，别整份覆盖。"
 else
-  cp AGENTS.md "$DEST"
+  cp -n AGENTS.md "$DEST" && echo "已放到 $DEST；装完用 shasum -a 256 对一下两边的哈希，确认复制完整。"
 fi
 ```
 
-成功时没有输出，只在目标路径生成文件；目标已存在则打印提示、不复制。
+成功时打印目标路径和哈希核对提示；目标已存在则打印提示、不改动（`cp -n` 不覆盖已有文件）。复制被中断可能留下不完整的文件——重跑前先核对或删掉它，装完一律用 `shasum -a 256` 比两边哈希。全局装完再在 `~/.claude/CLAUDE.md` 写一行 `@~/.agents/AGENTS.md`（见上表）。
 
 > [!WARNING]
-> 已有 `AGENTS.md` 的项目里，直接 `cp` 会静默丢掉原有约定。上面这条先检测再复制：目标已经存在（文件、目录或软链都算）就停下，不碰它；不存在才 `cp`。备份和合并由你自己做。
+> 上面这条装的是全局 `~/.agents/AGENTS.md`。**项目级不要整份复制**：Codex 项目级指令链默认共享 32 KiB 预算（`project_doc_max_bytes` 可调；多层项目文件共用，整份约 95 KB 会超限截断并提示），Claude Code 项目级默认读 `CLAUDE.md`（读 `AGENTS.md` 的条件和例外见 [quickstart](docs/quickstart.md) 第 1 步）——按上表挑要采用的条目合并。目标已存在（文件、目录或软链都算）就停下，不碰它。备份和合并由你自己做。
 
 > [!TIP]
 > 不要整份照搬。先读「总则与做事方式」和「安全与数据」，其余按任务查。
@@ -133,8 +134,8 @@ fi
 | 核心测试 | [`superpowers:test-driven-development`](https://github.com/obra/superpowers) |
 | 排查 bug | [`superpowers:systematic-debugging`](https://github.com/obra/superpowers) |
 | 交付前 | [`superpowers:verification-before-completion`](https://github.com/obra/superpowers) |
-| 代码评审 | [`superpowers:requesting-code-review`](https://github.com/obra/superpowers)、[`code-review`](https://docs.coderabbit.ai/cli)、[`security-review`](https://claude.com/claude-code)（内置） |
-| Orca 多代理 | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca)、[`workers-best-practices`](https://github.com/stablyai/orca) |
+| 代码评审 | [`superpowers:requesting-code-review`](https://github.com/obra/superpowers)、[`code-review`](https://docs.coderabbit.ai/cli)、[`security-review`](https://code.claude.com/docs/en/commands)（Claude Code 内置命令） |
+| Orca 多代理 | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca) |
 | 前端/设计 | [`modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance)、[`make-interfaces-feel-better`](https://github.com/jakubkrehel/make-interfaces-feel-better)、[`dataviz`](https://claude.com/claude-code)（内置）、[`web-perf`](https://claude.com/claude-code)（内置） |
 | 浏览器 | [`ego-browser`](https://github.com/citrolabs/ego-lite) |
 | 文档/知识库 | [`convert-documents-to-markdown`](https://claude.com/claude-code)（随环境提供）、`weknora-kb-format`（作者自建 skill，未公开发布，没有安装入口） |
@@ -147,7 +148,7 @@ fi
 
 | 工具 | 用途 | 搭配 skill |
 | --- | --- | --- |
-| [`orca`](https://github.com/stablyai/orca) | 工作区、终端、worker、automation | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca)、[`workers-best-practices`](https://github.com/stablyai/orca) |
+| [`orca`](https://github.com/stablyai/orca) | 工作区、终端、worker、automation | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca) |
 | [`gh`](https://cli.github.com) / [`glab`](https://gitlab.com/gitlab-org/cli) | GitHub / GitLab | — |
 | [`keenable`](https://github.com/keenableai/keenable-cli) | 搜索、单页抓取 | [`keenable-cli`](https://github.com/keenableai/keenable-cli) |
 | [`tvly`](https://github.com/tavily-ai/cli) | 深度研究、多源检索 | [`tavily-research`](https://github.com/tavily-ai/skills) |
@@ -159,7 +160,7 @@ fi
 | 软件 | 用途 | 搭配 skill |
 | --- | --- | --- |
 | [Claude Code](https://claude.com/claude-code) / [Codex](https://github.com/openai/codex) / [dsh-tui](https://github.com/ccch1mneyyy/dsh-TUI) | 跑 agent | [`superpowers:*`](https://github.com/obra/superpowers)、[Anthropic skills](https://github.com/anthropics/skills) |
-| [Orca](https://github.com/stablyai/orca) | 多工作区、多 agent 编排 | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca)、[`workers-best-practices`](https://github.com/stablyai/orca) |
+| [Orca](https://github.com/stablyai/orca) | 多工作区、多 agent 编排 | [`orca-cli`](https://github.com/stablyai/orca)、[`orchestration`](https://github.com/stablyai/orca) |
 | [Windows Terminal](https://github.com/microsoft/terminal) | Windows 终端 | — |
 | [Git Bash](https://git-scm.com/downloads) | Windows 下的 Unix shell | — |
 | [PowerShell 7+](https://github.com/PowerShell/PowerShell) | Windows 脚本 | — |

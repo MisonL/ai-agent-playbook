@@ -10,14 +10,27 @@
 - 第 26/27 节单页抓取路由冲突：§26 原写「单页或少量页面的抓取走浏览器」，§27 又写 `firecrawl scrape` 抓单页、已知 URL 用 `WebFetch`/`keenable fetch`。§26 改为按场景分三类——需要登录态/点击交互的走浏览器（Orca 内嵌入式优先）、只读已知 URL 正文用 `WebFetch`/`keenable fetch`、批量/爬站/结构化抽取用 `firecrawl`；§27 的交互单页改指第 26 节优先级；§30 常见坑表同步改为按第 26 节分流（原写「单页走浏览器」）。
 - `docs/quickstart.md` 密钥扫描通过标准补退出码判据：`rg` 退出码 1 才是没有命中，2 及以上表示扫描本身出错（软链环、权限、路径），按未完成处理（夹具：软链环时 stdout 有命中行、rc=2）。
 - 第 27 节「监控网页变化」拆开写：固定 URL/页面变化用 `firecrawl monitor create`，示例补上必填的 `--name` 与 `--schedule`/`--cron`（安装版源码 `buildCreateBody` 校验，只给 `--page` 直接报错）；按主题盯新闻/新页面用 `keenable monitors create '<topic>'`（Keenable 0.9.0 `monitors --help` 只接受主题、无 `--page`）。
-- 第 25 节 worker 重试的放置说明按 Orca 1.4.299 `worker-start --help` 修正：`--retry-of` 同机默认复用被重试 Dispatch 的工作区（不带 `--worktree`/`--terminal`，工作区没了会失败）；换工作区或换机器才显式给 `--worktree`（新建再加对的 `--repo`），从别处发起要回到原机器带同一个 `--on`；旧版本不一定支持复用：1.4.205 上重试会落到调用者自己的工作区（上游 issue #21442，2026-12-07 修复），版本不确定时显式给 `--worktree` 指定原工作区。原「放置不会继承」与当前帮助相反。
+- 第 25 节 worker 重试的放置说明按 Orca 1.4.299 `worker-start --help` 修正：`--retry-of` 同机默认复用被重试 Dispatch 的工作区（不带 `--worktree`/`--terminal`，工作区没了会失败）；需要钉住具体目标、跨机换工作区或版本不确定时，显式给 `--worktree` 指定原工作区（新建工作区再加对的 `--repo`），从别处发起要回到原机器带同一个 `--on`；旧版本不一定支持复用：1.4.205 上重试会落到调用者自己的工作区、主检出下会落到 main（上游 issue #21442；修复 PR 2026-12-05 合并，issue 12-07 关闭）。原「放置不会继承」与当前帮助相反。
 - `docs/quickstart.md`「第一次走不通，说明流程对现在的项目太重」限定为流程本身卡住（要求项目里没有的 CI 检查、强制走没人能做的评审），并按第 2 步口径降到项目实际能承担的级别；真实的测试/构建失败要先按正文查根因修好，不能当流程问题砍掉。
 - `docs/quickstart.md` 第 1 步「这一步不做，下面哪条都落空」限定为导入这一步（全局或单项目任选一种），并把「先把手册放到 `~/.agents/AGENTS.md`」限定为全局使用——单项目直接合并进项目 `AGENTS.md`，不再把全局文件说成唯一前提。
 - `docs/quickstart.md`「要看哪节，回 README 的目录」改指 `AGENTS.md#目录`：完整 31 节目录在 AGENTS.md，README 只有六部分概览。
 - `docs/quickstart.md` 第 6 节守卫措辞补「单独」与既有要求例外（仓库已有要求就跟着走），与正文原意一致。
 - `README.md` 复制示例改为 `if/else`（目标不存在才 `cp`），避免原示例在已有目标时 `exit 1` 退出用户当前 shell（夹具复现）；提示从「只做检测」改为「先检测再复制」，不再漏述新路径会复制。
 - 第 26 节已知 URL 的抓取补 JS 重页面例外：JS 重的页面按第 27 节用 `firecrawl scrape`，与第 27 节「JS 重页面用 `firecrawl`」对齐，消除单页已知 URL 的路由歧义。
-- `README.md` 复制示例补期望结果说明：成功时无输出、只生成目标文件，目标已存在则打印提示、不复制（按本仓库「快速开始要给一行期望输出」的口径）。
+- `README.md` 复制示例补期望结果说明：成功时打印目标路径和哈希核对提示，目标已存在则打印提示、不改动（按本仓库「快速开始要给一行期望输出」的口径）。
+- 提交与密钥初筛补暂存区：第 6 节提交前检查改为 `git status` + `git diff --cached --name-only`/`git diff --cached`（`git diff` 是工作区相对暂存区的差异，不是待提交内容；第 13 节同类一句同步改为 `git diff --cached`；`git commit -a` 和带路径的提交从工作区取内容，要显式暂存再复核）；`docs/quickstart.md` 密钥初筛补 `git grep --cached -E` 索引扫描（`git grep` 默认基本正则，`?` 不生效；工作区和暂存区两条扫描都要在仓库根目录跑（历史扫描与目录无关，子目录下 `git grep` 只搜当前目录；`git grep` 退出码 0 命中、1 没命中、2 及以上按未完成；两条 `git log` 扫描非 0 退出也按未完成，对象读取失败等错误只在 stderr、rc 可能仍是 1，stderr 非空也按未完成；`-L` 跟随软链前先确认不越出仓库），并注明 `-uu` 会连 `.git`、依赖和构建目录一起扫（故意不漏，嫌慢按第 4 节缩小范围另扫，别省这步）。
+- 第 8 节 dry-run 补两处：terraform 预览按执行模式区分——普通 apply 用普通计划（计划里也可能有删除和替换），`terraform plan -destroy` 只在销毁模式（`terraform destroy` 或 `terraform apply -destroy`）用（它预览的是销毁整个工作区当前管理的全部资源，带 `-target` 时预览也带同样的目标，不是单次 apply 的变更）；SQL 事务演练只对支持事务的语句有效——MySQL 的 DDL（`DROP DATABASE/TABLE`、`TRUNCATE TABLE` 等）会隐式提交、回滚不掉，改用可恢复副本演练。同节 `kubectl delete namespace/pvc` 分写为 `kubectl delete namespace <名字>` 与 `kubectl delete pvc <名字>`（`namespace/pvc` 会被解析成名叫 pvc 的 namespace）。
+- 第 6 节 `Test-NetConnection` 注明没有超时参数（自动化在外层限时）；第 23 节 SSH 超时说明补总时限：`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层套 `timeout`/`gtimeout`：`timeout 60 ssh …`（只限本地进程，远端要限时在远端也套 `timeout -k 5 60 …`，`-k` 只覆盖受管命令及其进程组；受管命令先退出时同组子进程也可能残留，逃逸的和同组的一起核对）。
+- 第 14 节两段式版本限定为 git tag 或展示别名（如 `v1.1`），包和注册表里的 SemVer 值要写全 `1.1.0`（解析器不接受两段式；包/注册表版本一律三段；tag 用三段式，选两段式 tag 的仓库只在 PATCH 为 0 时写 `v1.1`，PATCH 不为 0 仍是三段（`v1.1.1`））；npm 发布后核对预发布用 `npm view <pkg>@next version`（`npm view <pkg> version` 默认看 `latest`）。
+- 第 20 节收尾措辞：已结束的 worker 用 `worker-release` 释放终端，`worker-stop` 用于仍运行的 worker；第 24 节 `env_file` 注明不会替你收紧权限（源文件权限要自己设）、值仍进容器环境且 `docker inspect` 可见（不再把 env_file 列为密钥方案；要避开 inspect 用 secret 文件或其它不把值写进容器环境配置的方式）；第 22 节补 PowerShell 5.1 非 ASCII `.ps1` 的 UTF-8 BOM 例外，并注明 `Write-Host` 写信息流、可用 `6>&1` 重定向。
+- 第 27/30 节已知 URL 路由补 JS 重页面例外（与第 26 节对齐：JS 重用 `firecrawl scrape`）；第 27 节 `keenable monitors create '<topic>'` 主例补 `--every 1d`，注明不带 `--every`/`--cron` 不会按计划跑、手动补跑用 `keenable monitors trigger <monitor-id>`。
+- 第 28 节 MCP 工具列表说明更新：未配置或未认证的服务器工具不可调用；已配置但仍在连接且当前请求需要其工具时 Claude 会等待（交互会话可用 `/mcp` 重连）；已连接且声明 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表（子进程代调的用法保留）。
+- 第 18/30 节中断重开指回第 25 节的 `--task` + `--retry-of`（直接新开 spec 是新任务、原任务不结算）；第 5/20 节「迁移类改动只改配置」限定为配置搬迁和靠重启加载的运行配置（数据/表结构迁移按第 9、15 节）；第 31 节 `[Unreleased]` 表述改为「已完成、还没发布的对外可见变更」。
+- `docs/quickstart.md` 第 3 步改为「独立评审、修复并复评直到 P0~P2 清零 → 提 PR → PR 审查与 CI」，复评在提 PR 前、与第 13 节一致。
+- `README.md` 安装示例改为全局安装（`~/.agents/AGENTS.md` + `@` 导入说明），并注明项目级不要整份复制（Codex 项目级指令链默认共享 32 KiB，`project_doc_max_bytes` 可调，整份约 95 KB 会超限截断并提示；Claude Code 项目级默认读 `CLAUDE.md`，读 `AGENTS.md` 的条件和例外见 quickstart 第 1 步）；安装示例改为 `cp -n`（不覆盖已有文件）+ 成功后打印目标路径与 `shasum` 核对提示；中断可能留下不完整文件，说明里要求重跑前核对或删除；移除与 Orca 无关的 `workers-best-practices` 链接（三处）。
+- `docs/quickstart.md` 单项目安装行补 Claude Code 读取条件：项目里已有 `CLAUDE.md`（或 `.claude/CLAUDE.md`、`CLAUDE.local.md`）时 Claude Code 默认不读 `AGENTS.md`，要在已有的那份里写导入或把 Project instructions 设为 `claude-md-and-agents-md`，否则合并进去的规则不生效；导入路径按所在文件目录解析——根目录 `CLAUDE.md`/`CLAUDE.local.md` 用 `@AGENTS.md`，`.claude/CLAUDE.md` 用 `@../AGENTS.md`（探针实测 2.1.335：两处 `AGENTS.md` 并存时 `@AGENTS.md` 命中 `.claude/AGENTS.md`，只有根文件时才回退到项目根）。
+- `docs/quickstart.md` 暂存区扫描加 `-a`：暂存的二进制文件不加 `-a` 只打印 `Binary file … matches`、看不到匹配行，工作区已回退时无法核实暂存内容（夹具：无 `-a` 仅文件级提示，加 `-a` 打出 `b.dat:1:api_key = …`）。
+- `docs/quickstart.md` `-G` 历史扫描加 `--text`：不带它 `-G` 默认跳过二进制补丁，二进制里的值被换掉（`-S` 计数不变）就漏了（夹具：二进制文件里占位值换成真实密钥，无 `--text` 的 `-G` 0 条命中，加 `--text` 两条都选中）；`--text` 输出可能带出二进制内容，输出保护沿用本条原有说明。
 
 ## [v1.2.11] - 2026-12-09
 
