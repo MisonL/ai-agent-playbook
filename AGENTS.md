@@ -140,7 +140,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 遇到 flaky test 先定位原因，别靠反复重跑把它盖过去。
 
-提交前自己看一遍 `git status`、`git diff --cached --name-only` 和 `git diff --cached`，确认没有范围外的改动，没有密钥和大文件混进去（`git diff` 是工作区相对暂存区的差异，不是待提交的内容：暂存后把工作区改回去，它显示的是反向差异，暂存的改动仍会被提交——要看真正会提交的内容用 `git diff --cached`）。
+提交前自己看一遍 `git status`、`git diff --cached --name-only` 和 `git diff --cached`，确认没有范围外的改动，没有密钥和大文件混进去（`git diff` 是工作区相对暂存区的差异，不是待提交的内容：暂存后把工作区改回去，它显示的是反向差异，暂存的改动仍会被提交——要看真正会提交的内容用 `git diff --cached`）。提交用普通 `git commit` 提交已核对的索引；`git commit -a` 和带路径的提交会从工作区取内容，先显式暂存再复核。
 
 真数据库、网络、浏览器、外部渠道，要分清楚是离线验证、隔离环境验证，还是真渠道验收。Fake 和 Stub 不能代替真契约。
 
@@ -378,7 +378,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 提交信息跟着仓库的规矩走；没有明确规矩，就用 Conventional Commits：`feat:`、`fix:`、`docs:`、`refactor:`、`test:`、`chore:`。标题用祈使句，正文写清楚为什么改、影响什么，关联 issue（`Closes #123` / `Refs #123`）。
 
-提交前 `git status` 和 `git diff --cached` 自己看一遍（暂存区里的才是会提交的；工作区差异用 `git diff` 另看），只 add 想提交的文件。密钥、`.env`、本地配置、生成物、大二进制、IDE 文件，别提交。
+提交前 `git status` 和 `git diff --cached` 自己看一遍（暂存区里的才是会提交的；工作区差异用 `git diff` 另看），只 add 想提交的文件；`git commit -a` 和带路径的提交从工作区取内容，别用它们跳过已核对的索引。密钥、`.env`、本地配置、生成物、大二进制、IDE 文件，别提交。
 
 提交邮箱用 GitHub noreply（`<id>+<username>@users.noreply.github.com`）；GitHub 设置里开“Keep my email addresses private”和“Block command line pushes that expose my email”；`git config user.email` 用它，别把真实邮箱写进 commit、README、package.json。上面说的是一次性的长期配置，不是临时手段。
 
@@ -813,7 +813,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 第一次连先核对指纹，别关 `StrictHostKeyChecking`；known_hosts 变了先查清楚，别直接删。
 
-自动化命令加超时，例如 `ssh -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 host 'cmd'`；`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层套 `timeout`（macOS 默认没有，装 coreutils 后用 `gtimeout`）：`timeout 60 ssh …`（它只限本地 `ssh` 进程，远端命令要限时就在远端也套一层 `timeout`，如 `ssh host 'timeout -k 5 60 cmd'`（`-k` 让忽略 SIGTERM 的进程在宽限期后被强杀），并确认没有残留进程）；别让一条 SSH 卡住整个流程。
+自动化命令加超时，例如 `ssh -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 host 'cmd'`；`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层套 GNU `timeout`（macOS 装 coreutils 后用 `gtimeout`；Windows 没有等价物，用进程等待的限时机制）：`timeout 60 ssh …`（它只限本地 `ssh` 进程，远端命令要限时就在远端也套一层 `timeout`，如 `ssh host 'timeout -k 5 60 cmd'`——`-k` 只覆盖受管命令及其进程组，逃逸的子进程仍要核对残留）；别让一条 SSH 卡住整个流程。
 
 传文件先用 `rsync -av --dry-run -- <源> <目标>` 看清单，确认再跑；排除 `.git`、`node_modules`、缓存、构建产物和密钥；覆盖远程配置前先备份。
 
@@ -845,7 +845,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 改 compose 先跑 `docker compose config --quiet` 校验（不带 `--quiet` 会展开 `.env`、凭据明文进输出；`--quiet` 也只压 stdout，报错信息同样可能带出插值后的值——这类输出按第 8 节 kubectl prune 同样的规则处理，不记录的终端由人跑或先脱敏再进日志/transcript），别让缩进或变量错误把栈带下去；profile 别默认全开，只起需要的服务。
 
-密钥别写进 Dockerfile、compose 的 `environment` 或镜像层。`env_file` 只收紧源文件权限，值仍会进容器环境、`docker inspect` 可见，别把敏感值放进去；要避开 inspect 就用 secret 文件（挂载进容器）或其它不把值写进容器环境配置的方式。
+密钥别写进 Dockerfile、compose 的 `environment` 或镜像层。`env_file` 不会替你收紧权限，源文件权限要自己设；值仍会进容器环境、`docker inspect` 可见，别把敏感值放进去；要避开 inspect 就用 secret 文件（挂载进容器）或其它不把值写进容器环境配置的方式。
 
 端口默认绑 `127.0.0.1`，别 `0.0.0.0` 暴露到公网；需要对外时走反向代理或防火墙。
 
@@ -930,7 +930,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 - 深度研究、多源综合、实体/列表发现：用 `tvly`（Tavily）。`tvly research` 适合做研究报告，`tvly search` 适合多角度检索；它只有 `search`/`extract`/`crawl`/`map`/`research` 几类，没有专门的实体/清单子命令，找人找公司用它搜，或 `firecrawl search`。
 - 批量抓网页、爬整站、批量抽取、JS 重页面：用 `firecrawl`。`scrape` 抓单页（需要浏览器交互的单页按第 26 节的优先级来），`crawl` 爬站，`map` 找 URL，`interact` 做点击/表单，`agent` 用 AI 直接抽结构化数据。需要登录的批量抓取用 `firecrawl interact`；单页的登录态操作按第 26 节的优先级来（Orca 内用嵌入式浏览器，其他环境用 `ego-browser`）。
 - 已知确切 URL：可以用 Claude Code 的 `WebFetch`，或者 `keenable fetch`（JS 重的页面按第 26 节用 `firecrawl scrape`）；但要遵守 robots、登录态和隐私边界。
-- 监控网页变化：固定 URL/页面变化用 `firecrawl monitor create --name <名字> --schedule "<如 every 30 minutes>" --page <url>`（`--name` 与 `--schedule`/`--cron` 都是必填，只给 `--page` 会直接报错）；按主题盯新闻/新页面用 `keenable monitors create '<topic>'`（它只接受主题查询、没有 `--page`；不带 `--every`/`--cron` 不会按计划跑，只认手动 `keenable monitors trigger`），按需选。
+- 监控网页变化：固定 URL/页面变化用 `firecrawl monitor create --name <名字> --schedule "<如 every 30 minutes>" --page <url>`（`--name` 与 `--schedule`/`--cron` 都是必填，只给 `--page` 会直接报错）；按主题盯新闻/新页面用 `keenable monitors create '<topic>' --every 1d`（它只接受主题查询、没有 `--page`；不带 `--every`/`--cron` 不会按计划跑，手动补跑用 `keenable monitors trigger <monitor-id>`），按需选。
 - 一个工具失败或限流，就换另一个 CLI；这套 CLI 可用时不要回退到自带 `WebSearch`，也不要用 `WebFetch` 假装搜索。
 - 环境里确实没装这套 CLI，才用当前 harness 自带的搜索：先用 `command -v` 确认没装，装了但失败、限流、没 key 都不算「没有」，那种情况继续换 CLI 或直接报错。回退时说明用了哪个工具、为什么、结果来自哪里；别为了一个任务临时装一套检索栈。
 - 引用外部结论必须带 URL；区分“搜到的”“推断的”“没查到的”。API key 从环境变量读，别写进命令、日志或仓库。
@@ -941,7 +941,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态查询、浏览器连接、远程仓库操作或专用工具时才用；本地 CLI、官方文档、项目源码能做的，别因为名字像就假定有 MCP。
 
-需要 OAuth/MCP 登录时，别在非交互会话里硬跑；起一个可见终端完成登录，再回来用。会话启动时还没连上的 MCP 服务器，其工具不会自动出现在列表里（已连接且声明了 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表）；后连的 MCP 工具可以用 `claude -p --strict-mcp-config --mcp-config ~/.claude.json` 子进程代调。
+需要 OAuth/MCP 登录时，别在非交互会话里硬跑；起一个可见终端完成登录，再回来用。没配置或没完成认证的 MCP 服务器，其工具不可调用；已配置但仍在连接时，Claude 会等它连上再继续（交互会话里连接失败可用 `/mcp` 重连）；已连接且声明 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表。新登录的 MCP 工具可以用 `claude -p --strict-mcp-config --mcp-config ~/.claude.json` 子进程代调。
 
 子代理默认只做独立的只读探索、检索和核验，不改文件、环境、进程、网络服务或版本控制状态。主代理负责取舍、编辑和最终验证，出处和没覆盖到的地方要留着。
 
