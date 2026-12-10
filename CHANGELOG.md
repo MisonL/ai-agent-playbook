@@ -28,7 +28,8 @@
 - 第 18/30 节中断重开指回第 25 节的 `--task` + `--retry-of`（直接新开 spec 是新任务、原任务不结算）；第 5/20 节「迁移类改动只改配置」限定为配置搬迁和靠重启加载的运行配置（数据/表结构迁移按第 9、15 节）；第 31 节 `[Unreleased]` 表述改为「已完成、还没发布的对外可见变更」。
 - `docs/quickstart.md` 第 3 步改为「独立评审、修复并复评直到 P0~P2 清零 → 提 PR → PR 审查与 CI」，复评在提 PR 前、与第 13 节一致。
 - `README.md` 安装示例改为全局安装（`~/.agents/AGENTS.md` + `@` 导入说明），并注明项目级不要整份复制（Codex 项目级指令链默认共享 32 KiB，`project_doc_max_bytes` 可调，整份约 95 KB 会超限截断并提示；Claude Code 项目级默认读 `CLAUDE.md`，读 `AGENTS.md` 的条件和例外见 quickstart 第 1 步）；安装示例改为 `cp -n`（不覆盖已有文件）+ 成功后打印目标路径与 `shasum` 核对提示；中断可能留下不完整文件，说明里要求重跑前核对或删除；移除与 Orca 无关的 `workers-best-practices` 链接（三处）。
-- `docs/quickstart.md` 单项目安装行补 Claude Code 读取条件：项目里已有 `CLAUDE.md`（或 `.claude/CLAUDE.md`、`CLAUDE.local.md`）时 Claude Code 默认不读 `AGENTS.md`，要在已有的那份里写 `@AGENTS.md` 导入或把 Project instructions 设为 `claude-md-and-agents-md`，否则合并进去的规则不生效。
+- `docs/quickstart.md` 单项目安装行补 Claude Code 读取条件：项目里已有 `CLAUDE.md`（或 `.claude/CLAUDE.md`、`CLAUDE.local.md`）时 Claude Code 默认不读 `AGENTS.md`，要在已有的那份里写导入或把 Project instructions 设为 `claude-md-and-agents-md`，否则合并进去的规则不生效；导入路径按所在文件目录解析——根目录 `CLAUDE.md`/`CLAUDE.local.md` 用 `@AGENTS.md`，`.claude/CLAUDE.md` 用 `@../AGENTS.md`（探针实测 2.1.335：两处 `AGENTS.md` 并存时 `@AGENTS.md` 命中 `.claude/AGENTS.md`，只有根文件时才回退到项目根）。
+- `docs/quickstart.md` 暂存区扫描加 `-a`：暂存的二进制文件不加 `-a` 只打印 `Binary file … matches`、看不到匹配行，工作区已回退时无法核实暂存内容（夹具：无 `-a` 仅文件级提示，加 `-a` 打出 `b.dat:1:api_key = …`）。
 - `docs/quickstart.md` `-G` 历史扫描加 `--text`：不带它 `-G` 默认跳过二进制补丁，二进制里的值被换掉（`-S` 计数不变）就漏了（夹具：二进制文件里占位值换成真实密钥，无 `--text` 的 `-G` 0 条命中，加 `--text` 两条都选中）；`--text` 输出可能带出二进制内容，输出保护沿用本条原有说明。
 
 ## [v1.2.11] - 2026-12-09
