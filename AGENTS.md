@@ -378,7 +378,7 @@ Claude Code、Codex 会自动加载这一份；dsh 看 profile——默认可能
 
 提交信息跟着仓库的规矩走；没有明确规矩，就用 Conventional Commits：`feat:`、`fix:`、`docs:`、`refactor:`、`test:`、`chore:`。标题用祈使句，正文写清楚为什么改、影响什么，关联 issue（`Closes #123` / `Refs #123`）。
 
-提交前 `git status` 和 `git diff` 自己看一遍，只 add 想提交的文件。密钥、`.env`、本地配置、生成物、大二进制、IDE 文件，别提交。
+提交前 `git status` 和 `git diff --cached` 自己看一遍（暂存区里的才是会提交的；工作区差异用 `git diff` 另看），只 add 想提交的文件。密钥、`.env`、本地配置、生成物、大二进制、IDE 文件，别提交。
 
 提交邮箱用 GitHub noreply（`<id>+<username>@users.noreply.github.com`）；GitHub 设置里开“Keep my email addresses private”和“Block command line pushes that expose my email”；`git config user.email` 用它，别把真实邮箱写进 commit、README、package.json。上面说的是一次性的长期配置，不是临时手段。
 
@@ -499,7 +499,7 @@ GitHub 用 `gh`（`gh pr view/checks/diff/review`），GitLab 用 `glab` 或 API
 
 #### 版本号
 
-用 SemVer：`MAJOR.MINOR.PATCH`。不兼容的改动升 MAJOR，加功能升 MINOR，修 bug 升 PATCH。PATCH 为 0 时 git tag 或展示别名可以写成 `vMAJOR.MINOR`（如 `v1.1`），但包和注册表里的版本值本身要写全 `1.1.0`——SemVer 解析器不接受两段式；同一个版本只能有一种写法，别 `v1.1` 和 `v1.1.0` 混着用；仓库自己定用哪种，并写进 changelog。0.x 阶段 API 可以变，但要在 changelog 里说清楚。预发布用 `1.2.3-beta.1`，npm 发到 `next` 或 `beta`，别直接盖 `latest`。
+用 SemVer：`MAJOR.MINOR.PATCH`。不兼容的改动升 MAJOR，加功能升 MINOR，修 bug 升 PATCH。PATCH 为 0 时 git tag 或展示别名可以写成 `vMAJOR.MINOR`（如 `v1.1`），但包和注册表里的版本值本身要写全 `1.1.0`——SemVer 解析器不接受两段式；同一个渠道内部只能有一种写法——tag 之间统一（都 `v1.1` 或都 `v1.1.0`）、包/注册表版本之间统一，跨渠道两种形态并存是正常的；仓库自己定用哪种，并写进 changelog。0.x 阶段 API 可以变，但要在 changelog 里说清楚。预发布用 `1.2.3-beta.1`，npm 发到 `next` 或 `beta`，别直接盖 `latest`。
 
 版本号在所有地方保持一致：`package.json`、lockfile、tag、changelog、文档。打 tag 用 annotated tag（`git tag -a v1.2.3 -m "v1.2.3"`），别移动或删除已经发布的 tag。
 
@@ -813,7 +813,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 第一次连先核对指纹，别关 `StrictHostKeyChecking`；known_hosts 变了先查清楚，别直接删。
 
-自动化命令加超时，例如 `ssh -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 host 'cmd'`；`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层用 `timeout 60 ssh …`（macOS 默认没有 `timeout`，装 coreutils 后用 `gtimeout`；它只限本地 `ssh` 进程，远端命令要限时就在远端也套一层 `timeout`，如 `ssh host 'timeout 60 cmd'`，并确认没有残留进程）；别让一条 SSH 卡住整个流程。
+自动化命令加超时，例如 `ssh -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 host 'cmd'`；`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层套 `timeout`（macOS 默认没有，装 coreutils 后用 `gtimeout`）：`timeout 60 ssh …`（它只限本地 `ssh` 进程，远端命令要限时就在远端也套一层 `timeout`，如 `ssh host 'timeout 60 cmd'`，并确认没有残留进程）；别让一条 SSH 卡住整个流程。
 
 传文件先用 `rsync -av --dry-run -- <源> <目标>` 看清单，确认再跑；排除 `.git`、`node_modules`、缓存、构建产物和密钥；覆盖远程配置前先备份。
 
@@ -941,7 +941,7 @@ Slack、Linear、GitHub、Google 这些，先查 `orca bot connectors`。没连�
 
 MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态查询、浏览器连接、远程仓库操作或专用工具时才用；本地 CLI、官方文档、项目源码能做的，别因为名字像就假定有 MCP。
 
-需要 OAuth/MCP 登录时，别在非交互会话里硬跑；起一个可见终端完成登录，再回来用。会话启动时还没连上的 MCP 服务器，其工具不会自动出现在列表里（已连接的服务器可以随 `list_changed` 热更新工具列表）；后连的 MCP 工具可以用 `claude -p --strict-mcp-config --mcp-config ~/.claude.json` 子进程代调。
+需要 OAuth/MCP 登录时，别在非交互会话里硬跑；起一个可见终端完成登录，再回来用。会话启动时还没连上的 MCP 服务器，其工具不会自动出现在列表里（已连接且声明了 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表）；后连的 MCP 工具可以用 `claude -p --strict-mcp-config --mcp-config ~/.claude.json` 子进程代调。
 
 子代理默认只做独立的只读探索、检索和核验，不改文件、环境、进程、网络服务或版本控制状态。主代理负责取舍、编辑和最终验证，出处和没覆盖到的地方要留着。
 

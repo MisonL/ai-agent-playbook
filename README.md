@@ -94,7 +94,7 @@ fi
 成功时没有输出，只在目标路径生成文件；目标已存在则打印提示、不复制。全局装完再在 `~/.claude/CLAUDE.md` 写一行 `@~/.agents/AGENTS.md`（见上表）。
 
 > [!WARNING]
-> 上面这条装的是全局 `~/.agents/AGENTS.md`。**项目级不要整份复制**：Codex 项目级 `AGENTS.md` 只加载 32 KiB（整份约 95 KB，尾部会静默截断），Claude Code 在项目里有 `CLAUDE.md` 时也不读 `AGENTS.md`——按上表挑要采用的条目合并。目标已存在（文件、目录或软链都算）就停下，不碰它。备份和合并由你自己做。
+> 上面这条装的是全局 `~/.agents/AGENTS.md`。**项目级不要整份复制**：Codex 项目级指令链合计只加载 32 KiB（整份约 95 KB，尾部会静默截断；多层项目文件共享同一预算），Claude Code 项目级默认读 `CLAUDE.md`（读 `AGENTS.md` 的条件和例外见 [quickstart](docs/quickstart.md) 第 1 步）——按上表挑要采用的条目合并。目标已存在（文件、目录或软链都算）就停下，不碰它。备份和合并由你自己做。
 
 > [!TIP]
 > 不要整份照搬。先读「总则与做事方式」和「安全与数据」，其余按任务查。
