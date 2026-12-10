@@ -845,7 +845,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 改 compose 先跑 `docker compose config --quiet` 校验（不带 `--quiet` 会展开 `.env`、凭据明文进输出；`--quiet` 也只压 stdout，报错信息同样可能带出插值后的值——这类输出按第 8 节 kubectl prune 同样的规则处理，不记录的终端由人跑或先脱敏再进日志/transcript），别让缩进或变量错误把栈带下去；profile 别默认全开，只起需要的服务。
 
-密钥别写进 Dockerfile、compose 的 `environment` 或镜像层；用 env_file（只收紧源文件权限）、secret 或运行时注入。`docker inspect` 能看到环境变量——env_file 的值同样会进容器环境，别把敏感值放进去；要避开 inspect 就用 secret 或运行时注入。
+密钥别写进 Dockerfile、compose 的 `environment` 或镜像层；用 env_file（只收紧源文件权限）、secret 或运行时注入。`docker inspect` 能看到环境变量——env_file 的值同样会进容器环境，别把敏感值放进去；要避开 inspect 就用 secret 文件（挂载进容器）或其它不把值写进容器环境配置的方式。
 
 端口默认绑 `127.0.0.1`，别 `0.0.0.0` 暴露到公网；需要对外时走反向代理或防火墙。
 

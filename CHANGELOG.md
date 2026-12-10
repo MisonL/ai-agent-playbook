@@ -18,7 +18,7 @@
 - `README.md` 复制示例改为 `if/else`（目标不存在才 `cp`），避免原示例在已有目标时 `exit 1` 退出用户当前 shell（夹具复现）；提示从「只做检测」改为「先检测再复制」，不再漏述新路径会复制。
 - 第 26 节已知 URL 的抓取补 JS 重页面例外：JS 重的页面按第 27 节用 `firecrawl scrape`，与第 27 节「JS 重页面用 `firecrawl`」对齐，消除单页已知 URL 的路由歧义。
 - `README.md` 复制示例补期望结果说明：成功时无输出、只生成目标文件，目标已存在则打印提示、不复制（按本仓库「快速开始要给一行期望输出」的口径）。
-- 提交与密钥初筛补暂存区：第 6 节提交前检查改为 `git status` + `git diff --cached --name-only`/`git diff --cached`（`git diff` 看不到「暂存后又把工作区改回去」的内容）；`docs/quickstart.md` 密钥初筛补 `git grep --cached` 索引扫描，并注明 `-uu` 会连 `.git`、依赖和构建目录一起扫（故意不漏，嫌慢按第 4 节缩小范围另扫，别省这步）。
+- 提交与密钥初筛补暂存区：第 6 节提交前检查改为 `git status` + `git diff --cached --name-only`/`git diff --cached`（`git diff` 看不到「暂存后又把工作区改回去」的内容）；`docs/quickstart.md` 密钥初筛补 `git grep --cached -E` 索引扫描（`git grep` 默认基本正则，`?` 不生效），并注明 `-uu` 会连 `.git`、依赖和构建目录一起扫（故意不漏，嫌慢按第 4 节缩小范围另扫，别省这步）。
 - 第 8 节 dry-run 补两处：销毁场景用 `terraform plan -destroy`（不带 `-destroy` 是普通计划）；SQL 事务演练只对支持事务的语句有效——MySQL 的 DDL（`DROP DATABASE/TABLE`、`TRUNCATE TABLE` 等）会隐式提交、回滚不掉，改用可恢复副本演练。同节 `kubectl delete namespace/pvc` 分写为 `kubectl delete namespace <名字>` 与 `kubectl delete pvc <名字>`（`namespace/pvc` 会被解析成名叫 pvc 的 namespace）。
 - 第 5 节 `Test-NetConnection` 注明没有超时参数（自动化在外层限时）；第 23 节 SSH 超时说明补总时限：`ConnectTimeout` 只管建连、`ServerAlive*` 只防死连接，服务器一直有响应时远程命令仍能无限挂着，要总时限就在外层用 `timeout 60 ssh …`。
 - 第 14 节两段式版本限定为 git tag 或展示别名（如 `v1.1`），包和注册表里的 SemVer 值要写全 `1.1.0`（解析器不接受两段式）；npm 发布后核对预发布用 `npm view <pkg>@next version`（`npm view <pkg> version` 默认看 `latest`）。
