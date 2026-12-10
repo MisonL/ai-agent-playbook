@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-> PR：[#54](https://github.com/MisonL/ai-agent-playbook/pull/54)、[#56](https://github.com/MisonL/ai-agent-playbook/pull/56)、[#57](https://github.com/MisonL/ai-agent-playbook/pull/57)
+> PR：[#54](https://github.com/MisonL/ai-agent-playbook/pull/54)、[#56](https://github.com/MisonL/ai-agent-playbook/pull/56)、[#57](https://github.com/MisonL/ai-agent-playbook/pull/57)、[#58](https://github.com/MisonL/ai-agent-playbook/pull/58)
 
 ### Fixed
 - 第 26/27 节单页抓取路由冲突：§26 原写「单页或少量页面的抓取走浏览器」，§27 又写 `firecrawl scrape` 抓单页、已知 URL 用 `WebFetch`/`keenable fetch`。§26 改为按场景分三类——需要登录态/点击交互的走浏览器（Orca 内嵌入式优先）、只读已知 URL 正文用 `WebFetch`/`keenable fetch`、批量/爬站/结构化抽取用 `firecrawl`；§27 的交互单页改指第 26 节优先级；§30 常见坑表同步改为按第 26 节分流（原写「单页走浏览器」）。
@@ -33,6 +33,8 @@
 - `docs/quickstart.md` `-G` 历史扫描加 `--text`：不带它 `-G` 默认跳过二进制补丁，二进制里的值被换掉（`-S` 计数不变）就漏了（夹具：二进制文件里占位值换成真实密钥，无 `--text` 的 `-G` 0 条命中，加 `--text` 两条都选中）；`--text` 输出可能带出二进制内容，输出保护沿用本条原有说明。
 - 第七轮复核（内部一致性）：AGENTS.md 开头「会自动加载」改为「按安装位置加载」（全局导入或项目根，条件见 quickstart 第 1 步）；§6/§13 的 `git diff --cached` 检查补输出保护（命中密钥就是明文，按第 7 节在不记录输出的终端跑或先脱敏）；§11/§13 多路评审里的 Orca 改为「有 Orca 时」的执行方式、不再写成必选；§14 go/no-go 与 §30 常见坑的发布门槛由 P0/P1 对齐到 P0~P2（与 §15 生产门槛一致），§13「中断不算清零」与 §15 测试阶段门槛的 P0/P1 表述也统一为 P0~P2；§25 `orca automations` 限定为跨轮次/定时/事件触发，当前会话里等终端退出/空闲用 `orca terminal wait`；README NOTE 合并两段，把 201 行压回 200 行内。
 - 第七轮复核（命令与外部事实）：§28 `--mcp-config` 只读文件顶层的 `mcpServers`；§6/§22 查端口示例加 `-z`：macOS `nc -G <秒数> -z`、Linux 按实现 `nc -w <秒数> -z`，并注明 `-G`/`-w` 只限建连或空闲、连上后无 `-z` 仍可能等 I/O（夹具：接受连接但不说话的服务下，无 `-z` 卡到外层超时，`-z` 0.07 秒返回）；`claude mcp add` 默认 local 作用域的服务在 `~/.claude.json` 项目条目下，改用只含所需服务的专用配置文件；§27 keenable 不带 `--every`/`--cron` 不会按计划重复跑（`--once` 只能约一次）；quickstart 输出说明区分 `git log` 打印补丁与 `git grep`/`rg` 打印匹配行；examples 的 Redis 误伤条件改为「参数以 `FLUSHALL` 开头」，并补 `docker system prune*`、aws 整族规则比 §8 点名的选项更宽的说明；`[Unreleased]` 的 PR 行补 #56，§25 worker 重试条目拆分同机钉工作区与跨机选目标机工作区，并注明跨机从目标机工作区现有状态开始（原机器未提交改动不跟过去、目标机已有改动原样参与），重试前在目标机把工作区准备干净（在要用的提交上、无无关未提交改动；换到没人在用的工作区或新建），原任务依赖的未提交内容先自行转移；对已有目标工作区没有切提交参数（新建可用 `--base-branch`），任务里写 commit 不会自动检出。
+- 体积口径随正文增长更新：AGENTS.md 开头「九万多字节」改为「十万字节左右」（现为 101,132 字节 / 1055 行）；README 项目级警告「整份约 95 KB」改为「整份约 100 KB」（Codex 项目级默认 32 KiB 预算不变）。
+- `docs/quickstart.md` Codex override 判空口径精确化：`AGENTS.override.md` 去掉空白后仍有内容才生效，空文件、只有空格或换行都回退到 `AGENTS.md`（0.173.0 源码 `contents.trim()` 判空）。
 
 ## [v1.2.11] - 2026-12-09
 
