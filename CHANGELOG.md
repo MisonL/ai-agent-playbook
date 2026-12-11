@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-> PR：[#54](https://github.com/MisonL/ai-agent-playbook/pull/54)、[#56](https://github.com/MisonL/ai-agent-playbook/pull/56)、[#57](https://github.com/MisonL/ai-agent-playbook/pull/57)、[#58](https://github.com/MisonL/ai-agent-playbook/pull/58)
+> PR：[#54](https://github.com/MisonL/ai-agent-playbook/pull/54)、[#56](https://github.com/MisonL/ai-agent-playbook/pull/56)、[#57](https://github.com/MisonL/ai-agent-playbook/pull/57)、[#58](https://github.com/MisonL/ai-agent-playbook/pull/58)、[#59](https://github.com/MisonL/ai-agent-playbook/pull/59)
 
 ### Fixed
 - 第 26/27 节单页抓取路由冲突：§26 原写「单页或少量页面的抓取走浏览器」，§27 又写 `firecrawl scrape` 抓单页、已知 URL 用 `WebFetch`/`keenable fetch`。§26 改为按场景分三类——需要登录态/点击交互的走浏览器（Orca 内嵌入式优先）、只读已知 URL 正文用 `WebFetch`/`keenable fetch`、批量/爬站/结构化抽取用 `firecrawl`；§27 的交互单页改指第 26 节优先级；§30 常见坑表同步改为按第 26 节分流（原写「单页走浏览器」）。
@@ -27,14 +27,15 @@
 - 第 28 节 MCP 工具列表说明更新：未配置或未认证的服务器工具不可调用；已配置但仍在连接且当前请求需要其工具时 Claude 会等待（交互会话可用 `/mcp` 重连）；已连接且声明 `capabilities.tools.listChanged: true` 的服务器可以随 `list_changed` 热更新工具列表（子进程代调的用法保留）。
 - 第 18/30 节中断重开指回第 25 节的 `--task` + `--retry-of`（直接新开 spec 是新任务、原任务不结算）；第 5/20 节「迁移类改动只改配置」限定为配置搬迁和靠重启加载的运行配置（数据/表结构迁移按第 9、15 节）；第 31 节 `[Unreleased]` 表述改为「已完成、还没发布的对外可见变更」。
 - `docs/quickstart.md` 第 3 步改为「独立评审、修复并复评直到 P0~P2 清零 → 提 PR → PR 审查与 CI」，复评在提 PR 前、与第 13 节一致。
-- `README.md` 安装示例改为全局安装（`~/.agents/AGENTS.md` + `@` 导入说明），并注明项目级不要整份复制（Codex 项目级指令链默认共享 32 KiB，`project_doc_max_bytes` 可调，整份约 95 KB 会超限截断并提示；Claude Code 项目级默认读 `CLAUDE.md`，读 `AGENTS.md` 的条件和例外见 quickstart 第 1 步）；安装示例改为 `cp -n`（不覆盖已有文件）+ 成功后打印目标路径与 `shasum` 核对提示；中断可能留下不完整文件，说明里要求重跑前核对或删除；移除与 Orca 无关的 `workers-best-practices` 链接（三处）。
+- `README.md` 安装示例改为全局安装（`~/.agents/AGENTS.md` + `@` 导入说明），并注明项目级不要整份复制（Codex 项目级指令链默认共享 32 KiB，`project_doc_max_bytes` 可调，整份约 100 KB 会超限截断并提示；Claude Code 项目级默认读 `CLAUDE.md`，读 `AGENTS.md` 的条件和例外见 quickstart 第 1 步）；安装示例改为 `cp -n`（不覆盖已有文件）+ 成功后打印目标路径与 `shasum` 核对提示；中断可能留下不完整文件，说明里要求重跑前核对或删除；移除与 Orca 无关的 `workers-best-practices` 链接（三处）。
 - `docs/quickstart.md` 单项目安装行补 Claude Code 读取条件：项目里已有 `CLAUDE.md`（或 `.claude/CLAUDE.md`、`CLAUDE.local.md`）时 Claude Code 默认不读 `AGENTS.md`，要在已有的那份里写导入或把 Project instructions 设为 `claude-md-and-agents-md`，否则合并进去的规则不生效；导入路径按所在文件目录解析——根目录 `CLAUDE.md`/`CLAUDE.local.md` 用 `@AGENTS.md`，`.claude/CLAUDE.md` 用 `@../AGENTS.md`（2.1.335 无工具探针实测：`@AGENTS.md` 在 `.claude/CLAUDE.md` 里只解析到 `.claude/AGENTS.md`，没有该文件就不加载、不回退项目根；`@../AGENTS.md` 才读到根文件。早前带 Read 工具的探针会被模型自己读文件误导，不算数）。
 - `docs/quickstart.md` 暂存区扫描加 `-a`：暂存的二进制文件不加 `-a` 只打印 `Binary file … matches`、看不到匹配行，工作区已回退时无法核实暂存内容（夹具：无 `-a` 仅文件级提示，加 `-a` 打出 `b.dat:1:api_key = …`）。
 - `docs/quickstart.md` `-G` 历史扫描加 `--text`：不带它 `-G` 默认跳过二进制补丁，二进制里的值被换掉（`-S` 计数不变）就漏了（夹具：二进制文件里占位值换成真实密钥，无 `--text` 的 `-G` 0 条命中，加 `--text` 两条都选中）；`--text` 输出可能带出二进制内容，输出保护沿用本条原有说明。
 - 第七轮复核（内部一致性）：AGENTS.md 开头「会自动加载」改为「按安装位置加载」（全局导入或项目根，条件见 quickstart 第 1 步）；§6/§13 的 `git diff --cached` 检查补输出保护（命中密钥就是明文，按第 7 节在不记录输出的终端跑或先脱敏）；§11/§13 多路评审里的 Orca 改为「有 Orca 时」的执行方式、不再写成必选；§14 go/no-go 与 §30 常见坑的发布门槛由 P0/P1 对齐到 P0~P2（与 §15 生产门槛一致），§13「中断不算清零」与 §15 测试阶段门槛的 P0/P1 表述也统一为 P0~P2；§25 `orca automations` 限定为跨轮次/定时/事件触发，当前会话里等终端退出/空闲用 `orca terminal wait`；README NOTE 合并两段，把 201 行压回 200 行内。
 - 第七轮复核（命令与外部事实）：§28 `--mcp-config` 只读文件顶层的 `mcpServers`；§6/§22 查端口示例加 `-z`：macOS `nc -G <秒数> -z`、Linux 按实现 `nc -w <秒数> -z`，并注明 `-G`/`-w` 只限建连或空闲、连上后无 `-z` 仍可能等 I/O（夹具：接受连接但不说话的服务下，无 `-z` 卡到外层超时，`-z` 0.07 秒返回）；`claude mcp add` 默认 local 作用域的服务在 `~/.claude.json` 项目条目下，改用只含所需服务的专用配置文件；§27 keenable 不带 `--every`/`--cron` 不会按计划重复跑（`--once` 只能约一次）；quickstart 输出说明区分 `git log` 打印补丁与 `git grep`/`rg` 打印匹配行；examples 的 Redis 误伤条件改为「参数以 `FLUSHALL` 开头」，并补 `docker system prune*`、aws 整族规则比 §8 点名的选项更宽的说明；`[Unreleased]` 的 PR 行补 #56，§25 worker 重试条目拆分同机钉工作区与跨机选目标机工作区，并注明跨机从目标机工作区现有状态开始（原机器未提交改动不跟过去、目标机已有改动原样参与），重试前在目标机把工作区准备干净（在要用的提交上、无无关未提交改动；换到没人在用的工作区或新建），原任务依赖的未提交内容先自行转移；对已有目标工作区没有切提交参数（新建可用 `--base-branch`），任务里写 commit 不会自动检出。
-- 体积口径随正文增长更新：AGENTS.md 开头「九万多字节」改为「十万字节左右」（现为 101,132 字节 / 1055 行）；README 项目级警告「整份约 95 KB」改为「整份约 100 KB」（Codex 项目级默认 32 KiB 预算不变）。
+- 体积口径随正文增长更新：AGENTS.md 开头「九万多字节」改为「十万字节左右」（现为十万字节出头 / 1055 行）；README 项目级警告「整份约 95 KB」改为「整份约 100 KB」（Codex 项目级默认 32 KiB 预算不变）。
 - `docs/quickstart.md` Codex override 判空口径精确化：`AGENTS.override.md` 去掉空白后仍有内容才生效，空文件、只有空格或换行都回退到 `AGENTS.md`（0.173.0 源码 `contents.trim()` 判空）。
+- 第八轮复核：quickstart 两条历史密钥扫描加 `--no-textconv`（配置 textconv 时 `git log` 默认走过滤器、二进制原始内容可能被过滤掉甚至报 `unable to read files to diff`，夹具复现）；AGENTS.md override 口径与 quickstart 统一为「去掉空白后仍有内容」；§15 的 `P0-P2` 统一为 `P0~P2`；§26/§27 的 JS 重页面指针去环（§27 用本节 `firecrawl scrape`）；§17 徽章改为「这类信息，4 个左右就够」；README 的 dsh 软链限定为 Codex（dsh 按 profile 配置）、门禁表述对齐 §6；§24 端口映射改为显式 `127.0.0.1` 绑定的要求（未指定主机 IP 的 `-p 8080:80` 会发布到所有地址）；quickstart 第 0 步注明核心测试在第 2 步 CI 闸补。
 
 ## [v1.2.11] - 2026-12-09
 
