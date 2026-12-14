@@ -645,10 +645,10 @@ spec 体系要全局统筹：维护一个索引（如 `docs/specs/README.md`）�
 
 **override 只在两个场景用。** `AGENTS.override.md` 非空时会整个顶掉同目录的 `AGENTS.md`，所以一般项目禁用——它会盖掉项目自己的约定。两个正当场景：
 
-- 发布物仓库：项目 `AGENTS.md` 就是全局文件全文（如本仓库；本仓库自身约 107 KB，在默认 32 KiB 下也只注入前 32,768 字节，README 的 WARNING 也写了这一点），在本地放一个小的 override（同样写进本地排除文件，别提交）挡住重复装载，避免同一份内容在项目链里再占一遍预算。前提是本机全局文件与仓库全文一致；对没有这份全局文件的贡献者，提交 override 会让项目约定静默失效。
+- 发布物仓库：项目 `AGENTS.md` 就是全局文件全文（如本仓库；本仓库自身约 106 KB，在默认 32 KiB 下也只注入前 32,768 字节，README 的 WARNING 也写了这一点），在本地放一个小的 override（同样写进本地排除文件，别提交）挡住重复装载，避免同一份内容在项目链里再占一遍预算。前提是本机全局文件与仓库全文一致；对没有这份全局文件的贡献者，提交 override 会让项目约定静默失效。
 - 超大文档仓库：放一个本地指引（写进本地排除文件，不入库），在 override 里先保留每次会话都必须遵守的安全边界和不变量，再写明“完整说明在 `AGENTS.md`，超出预算无法自动注入，开工前先 Read 完整文档，至少覆盖第 N 节（N 换成实际节号）”。只指向某一节会让其余必需规则既没注入、也没被要求读取；安全规则不能只押在按需读取上。
 
-本地排除文件用 `git rev-parse --git-path info/exclude` 定位：linked worktree 里 `.git` 是文件，直接写 `.git/info/exclude` 会找不到；定位到主仓库的 `info/exclude` 才能让本地 override 不出现在待提交文件里。顺序上先写入排除路径并用 `git check-ignore -v AGENTS.override.md` 确认命中（退出码 0），再创建 override；创建后再确认一次仍被忽略——中途中断时留下的未忽略 override 会被 `git add -A` 带进提交，提交后所有 agent 都会跳过仓库的 `AGENTS.md`。
+本地排除文件用 `git rev-parse --git-path info/exclude` 定位：linked worktree 里 `.git` 是文件，直接写 `.git/info/exclude` 会找不到；定位到主仓库的 `info/exclude` 才能让本地 override 不出现在待提交文件里。顺序上先写入排除路径，并在仓库根用 `git check-ignore -v AGENTS.override.md` 确认命中（退出码 0），再创建 override；创建后再确认一次仍被忽略——中途中断时留下的未忽略 override 会被 `git add -A` 带进提交，提交后所有走 Codex 项目文档链的会话都会跳过仓库的 `AGENTS.md`。
 
 项目层的判空口径和全局不同：全局的 `AGENTS.override.md` 为空、只有空格或换行时回退到 `AGENTS.md`；项目层只要 override 文件存在（空文件也算），同目录的 `AGENTS.md` 就不再加载（0.177.4 实测）。留下的空 override 会让项目约定静默失效，删的时候要删干净。这个差异也说明 override 不能当“增量补充”用——它替换，不叠加。
 
