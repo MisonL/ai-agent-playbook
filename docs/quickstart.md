@@ -25,15 +25,17 @@
 | Codex | 全局文件是 `~/.codex/AGENTS.md`（设了 `CODEX_HOME` 就是 `$CODEX_HOME/AGENTS.md`），不是 `~/.agents/`。注意：这个全局目录里若有 `AGENTS.override.md` 且去掉空白后仍有内容，Codex 只读它、完全不读 `AGENTS.md`；空文件、只有空格或换行都算空，回退到 `AGENTS.md`（0.173.0 实测 + 源码 `contents.trim()` 判空），先确认没有它再软链。按环境变量建目录再软链：`d="${CODEX_HOME:-$HOME/.codex}"; mkdir -p "$d" && ln -s ~/.agents/AGENTS.md "$d/AGENTS.md"`。目标已存在时 `ln -s` 不一定报错：是普通文件会报 `File exists`（exit 1），是目录则在它下面再建一层 `AGENTS.md/AGENTS.md`（exit 0，链接是废的）。两种情况都先合并或先删 |
 | 单个项目 | 把要采用的部分合并进项目根的 `AGENTS.md`；已经有一份就对照着合，别整份覆盖。项目里已有 `CLAUDE.md`（或 `.claude/CLAUDE.md`、`CLAUDE.local.md`）时 Claude Code 默认不读 `AGENTS.md`（判定条件见 Claude Code 行）：要在已有的那份里写导入——根目录的 `CLAUDE.md`/`CLAUDE.local.md` 用 `@AGENTS.md`，`.claude/CLAUDE.md` 用 `@../AGENTS.md`（导入按所在文件目录解析：`@AGENTS.md` 在 `.claude/` 下只指 `.claude/AGENTS.md`，没有该文件就不加载，不会回退到项目根）——或把 Project instructions 设为 `claude-md-and-agents-md`，否则合并进去的规则不生效 |
 
+手册开头新增了「stele：跨 Agent 记忆」一节：开工先 `stele ls`，相关的 `stele cat <id>` 读原文，列表为空就直接干活（只通过 `stele` CLI 读写，见[正文](../AGENTS.md#stele跨-agent-记忆)）；环境里没有 `stele` 就跳过本节。
+
 ## 第 2 步：设三道闸（10 分钟）
 
 1. **默认拒绝的命令**：把[第 8 节](../AGENTS.md#8-防删库)那份默认拒绝清单变成工具配置，别指望提示词。仓库里的 [`examples/claude-code-deny.json`](../examples/claude-code-deny.json) 是一个起点，[说明写在它旁边](../examples/README.md)：能挡什么、挡不住什么、加规则时要注意什么。
 2. **CI 必须过才能合**：项目里有哪几样就设哪几样——测试、类型检查、lint，失败就是红，不靠重跑变绿。核心路径还没有测试的，先补测试再把它接进 CI 闸；纯文档项目没有 typecheck，别硬凑一个空的。
-3. **评审分级**：P0~P3，提 PR 前 P0~P2 清零。小项目单路评审加核心自测就够，多人协作、对外发布、高风险改动再加路数（[第 13 节](../AGENTS.md#多代理评审和分级)）。
+3. **评审分级**：P0~P3，提 PR 前 P0~P3 清零。小项目单路评审加核心自测就够，多人协作、对外发布、高风险改动再加路数（[第 13 节](../AGENTS.md#多代理评审和分级)）。
 
 ## 第 3 步：拿一个真改动走一遍（5 分钟）
 
-挑一个真实的小改动，从头走：开分支 → 改 → 自测 → 独立评审、修复并复评直到 P0~P2 清零 → 提 PR → PR 审查与 CI → 合并。评审在提 PR 之前、复评到清零，跟正文第 13 节一致。
+挑一个真实的小改动，从头走：开分支 → 改 → 自测 → 独立评审、修复并复评直到 P0~P3 清零 → 提 PR → PR 审查与 CI → 合并。评审在提 PR 之前、复评到清零，跟正文第 13 节一致。
 
 走完记下卡在哪：卡在测试就补测试，卡在评审就把范围写清楚，卡在合并就补 CI。**如果卡在流程本身（要求项目里没有的 CI 检查、强制走没人能做的评审），按第 2 步的口径降到项目实际能承担的级别**——手册自己说规则是菜单，按风险往上加；真实的测试或构建失败先按正文查根因修好，别当流程问题砍掉。
 

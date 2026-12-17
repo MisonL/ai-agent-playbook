@@ -4,10 +4,14 @@
 
 ## [Unreleased]
 
-> PR：[#54](https://github.com/MisonL/ai-agent-playbook/pull/54)、[#56](https://github.com/MisonL/ai-agent-playbook/pull/56)、[#57](https://github.com/MisonL/ai-agent-playbook/pull/57)、[#58](https://github.com/MisonL/ai-agent-playbook/pull/58)、[#59](https://github.com/MisonL/ai-agent-playbook/pull/59)、[#60](https://github.com/MisonL/ai-agent-playbook/pull/60)
+> PR：[#54](https://github.com/MisonL/ai-agent-playbook/pull/54)、[#56](https://github.com/MisonL/ai-agent-playbook/pull/56)、[#57](https://github.com/MisonL/ai-agent-playbook/pull/57)、[#58](https://github.com/MisonL/ai-agent-playbook/pull/58)、[#59](https://github.com/MisonL/ai-agent-playbook/pull/59)、[#60](https://github.com/MisonL/ai-agent-playbook/pull/60)、[#61](https://github.com/MisonL/ai-agent-playbook/pull/61)
 
 ### Added
 - 第 17 节新增「给 Agent 的指引：怎样写项目 AGENTS.md」：把项目 `AGENTS.md` 当作会加载它的工具里的常驻上下文来写（未信任的项目和 `project_doc_max_bytes = 0` 不加载；Claude Code 项目级默认读 `CLAUDE.md`）——`project_doc_max_bytes`（默认 32 KiB）只限项目文档链，全局文件全文注入但不占这份预算，`Combined user instructions` 只是总量提示，`Loaded only N of M bytes`（当前文件截断）与 `Skipped project instructions`（下层文件被整份跳过）才是真丢失（codex-cli 0.177.4 实测）；正文只放契约、不变量、模块职责与修改边界、验证命令、门禁清单，历史记录、一次性教程和过程记录外移，重复工作流提炼成项目级 skill；防止把“当前基线”写成“逐版历史堆叠”；文档瘦身同步迁移反查守卫；`AGENTS.override.md` 的两个正当场景（发布物仓库挡重复装载、超大文档仓库放本地指引并先保留安全边界与不变量，均写进本地排除文件、不入库，排除路径先用 `git check-ignore` 确认命中再创建 override；排除文件用 `git rev-parse --git-path info/exclude` 定位以兼容 linked worktree）与项目层空文件静默顶掉同目录 `AGENTS.md` 的差异；用 `codex debug prompt-input` 验证实际注入。README 的行数与体积口径同步更新（约 1080 行 / 约 106 KB）。
+- 文件开头新增「stele：跨 Agent 记忆」小节（`<!-- stele:start -->` / `<!-- stele:end -->` 包裹）：`~/.stele/` 下的纯 Markdown 跨 Agent 记忆，`project` 作用域本仓库、`global` 跨项目；只通过 `stele` CLI 读写、不直接编辑文件（会绕过 etag 和密钥检查）；开工先 `stele ls`，相关的 `stele cat <id>` 读原文，上下文压缩后重跑，列表为空就直接干活；长期约定、偏好、纠错当场用 `stele add` 写入（多行用 `--stdin`，跨项目加 `--scope global`），改或删先 `stele cat <id>` 拿 etag 再 `stele edit` / `stele rm`；不记代码或 `git log` 能查到的、一次性要求、任何密钥；环境里没有 `stele`（`stele ls` 报 command not found）就跳过本节直接干活，不构成前置依赖。README 的行数与体积口径同步更新（约 1091 行 / 约 107 KB）；quickstart 第 1 步工具表后补一句 stele 开工提示（`stele ls`，只通过 CLI 读写）。
+
+### Changed
+- 评审门槛由「P0~P2 清零」收紧为「P0~P3 清零」，共 19 处：§11 设计稿评审（门槛句、P3 定级句、循环句、进开发前句）、§12 末尾「评审」小节（设计稿评审流程句）、§13 评审和分级（分级句、P3 定级句、循环句、提 PR 前句、循环上限句）、§14 大版本 checklist（收尾条、go/no-go 条）、§15 预生产/晋级门槛两小节（预生产句、晋级门槛句）、§18 和人协作（2 处）、§30 常见坑表（大版本发布、评审门槛、设计稿评审三行）；P3 也必须在进开发前/合并前/发布前清零，确实修不了的写成明确的阻塞项和负责人由人决定，不能当作可遗留的小问题。`docs/quickstart.md` 第 2 步「提 PR 前 P0~P2 清零」与第 3 步「复评直到 P0~P2 清零」同步改为 P0~P3。§17「发布物仓库」条的本仓库体积口径由「约 106 KB」更正为「约 107 KB」（109,628 字节 = 107.06 KiB），与 README WARNING 一致。
 
 ### Fixed
 - 第 26/27 节单页抓取路由冲突：§26 原写「单页或少量页面的抓取走浏览器」，§27 又写 `firecrawl scrape` 抓单页、已知 URL 用 `WebFetch`/`keenable fetch`。§26 改为按场景分三类——需要登录态/点击交互的走浏览器（Orca 内嵌入式优先）、只读已知 URL 正文用 `WebFetch`/`keenable fetch`、批量/爬站/结构化抽取用 `firecrawl`；§27 的交互单页改指第 26 节优先级；§30 常见坑表同步改为按第 26 节分流（原写「单页走浏览器」）。
