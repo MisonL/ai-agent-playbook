@@ -387,7 +387,7 @@ Claude Code、Codex 按安装位置加载这一份（全局导入或项目根，
 
 动手前先看默认分支、分支保护、`CONTRIBUTING.md`、CODEOWNERS 和 CI 配置。仓库用什么分支模型（trunk-based、Git Flow、GitLab Flow），就跟着用什么，别把自己的习惯强加给项目。
 
-从最新的默认分支切功能分支（本地有远端追踪时先 `git fetch`，再把本地默认分支 fast-forward 到远端：到检出默认分支的干净工作树里 `git pull --ff-only`（`git -C <该工作树> pull --ff-only`）；默认分支没被别处占用时也可先 `git switch <默认分支>` 再 `git pull --ff-only`。`git pull --ff-only` 只同步当前分支，在功能分支上拉不会更新默认分支；别用 push 代替）。一个分支/PR/MR 只做一件事，改动别铺太大。分支名用 `feat/`、`fix/`、`docs/`、`refactor/`、`test/`、`chore/`、`hotfix/` 开头，看一眼就知道是干什么的。
+从最新的默认分支切功能分支（本地有远端追踪时先 `git fetch <远端>`，再把本地默认分支 fast-forward 到远端：`<远端>` 指正式仓库那个，用 `git remote -v` 确认，fork 场景是 `upstream` 而不是自己在 fork 的 `origin`；到检出默认分支的干净工作树里 `git pull --ff-only <远端> <默认分支>`（`git -C <该工作树> pull --ff-only <远端> <默认分支>`）；默认分支没被别处占用时也可先 `git switch <默认分支>` 再拉。`git pull --ff-only` 只同步当前分支，在功能分支上拉不会更新默认分支；别用 push 代替）。一个分支/PR/MR 只做一件事，改动别铺太大。分支名用 `feat/`、`fix/`、`docs/`、`refactor/`、`test/`、`chore/`、`hotfix/` 开头，看一眼就知道是干什么的。
 
 提交信息跟着仓库的规矩走；没有明确规矩，就用 Conventional Commits：`feat:`、`fix:`、`docs:`、`refactor:`、`test:`、`chore:`。标题用祈使句，正文写清楚为什么改、影响什么，关联 issue（`Closes #123` / `Refs #123`）。
 
@@ -918,7 +918,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 终端用 `orca terminal` 读、等、发，别另起 ad-hoc PTY，也别靠猜判断终端状态。聊天/agent 会话用 `orca agent`（list/show/read/send/wait），带监管的 worker 用 `orca orchestration worker-start`；这三个别混。
 
-代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo id:<repo-id>`（`--repo` 要精确的仓库选择器 `id:`/`name:`/`path:`，不接受项目名；同项目就地起省掉它）。先看有没有人在做，别重复开。起 worker 前先把本地默认分支 fast-forward 到远端（先 `git fetch`，在检出默认分支的干净工作树里 `git pull --ff-only`（`git -C <该工作树> pull --ff-only`），或 `git switch <默认分支>` 后 pull；`git pull --ff-only` 只更新当前分支，别在功能分支上拉；别用 push 代替）——`--base-branch main` 吃的是本地分支，本地落后会从旧基线切出冲突 PR、worker 还会把旧基线事实当真；worker 报告和评审记录里写清基线提交号。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
+代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo id:<repo-id>`（`--repo` 要精确的仓库选择器 `id:`/`name:`/`path:`，不接受项目名；同项目就地起省掉它）。先看有没有人在做，别重复开。起 worker 前先把本地默认分支 fast-forward 到远端（先 `git fetch <远端>`，`<远端>` 是正式仓库那个，fork 场景取 `upstream` 不是 fork 的 `origin`；在检出默认分支的干净工作树里 `git pull --ff-only <远端> <默认分支>`（`git -C <该工作树> pull --ff-only <远端> <默认分支>`），或 `git switch <默认分支>` 后拉；`git pull --ff-only` 只更新当前分支，别在功能分支上拉；别用 push 代替）——`--base-branch main` 吃的是本地分支，本地落后会从旧基线切出冲突 PR、worker 还会把旧基线事实当真；worker 报告和评审记录里写清基线提交号。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
 
 worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了，确认退出且失败原因已变化后，用 `orca orchestration worker-start --task <task_id> --retry-of <dispatch_id> --agent <agent>` 重试原任务（按 Orca 1.4.299 `worker-start --help`：同机默认复用被重试 Dispatch 的工作区——不带 `--worktree`/`--terminal`；工作区没了会失败。旧版本不一定支持复用：1.4.205 上重试会落到调用者自己的工作区，协调者在主检出时重试就会落到 main 上、有写入风险（上游 issue #21442；修复 PR 2026-12-05 合并，issue 12-07 关闭），所以版本不确定或要钉住具体工作区时，显式加 `--worktree` 指定原工作区，新建工作区再加对的 `--repo`；从别处发起、要回到原机器就带同一个 `--on`，钉住本机可加 `--environment local`；换机器重试时 `--worktree` 选目标机上的工作区、`--on` 指向目标机——跨机从目标机工作区的现有状态开始：原机器未提交的改动不会跟过去，目标机工作区里已有的改动会原样参与。重试前在目标机把工作区准备干净（在要用的提交上、没有无关未提交改动；换到没人在用的工作区或新建，别动别人正在用的）；原任务依赖的未提交内容先自己转移（补丁/临时提交）或放弃重试。对已存在的目标工作区没有切提交的参数（新建工作区可用 `--base-branch`），任务里写个 commit 不会自动检出）——直接拿原 spec 再开是一个新任务，原任务不结算，依赖它的步骤会一直卡着；原因没变（如主机不可达）就报告，别重试。不要因为一次额度、限流或网络错误就判定任务失败。
 
