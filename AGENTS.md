@@ -490,7 +490,7 @@ review 期间别强推正在被 review 的分支。非得推，先知会 reviewe
 
 评审轮次派出后，被评稿的提交号即冻结：送审前把要审的改动都提交，评审记录以该提交号为准（不拿未提交的工作区当被评稿）。比较基线也要记提交号：全量轮次记被评稿与基线分支的共同祖先（`git merge-base <基线分支> <被评稿提交号>`），delta 轮次记上一轮冻结的提交号，评审者按这个固定提交号比 diff，别只记会移动的分支名（基线分支在评审期间前移会让 diff 漂移，把新进的改动混进或漏出报告；CodeRabbit 用 `--base-commit <该提交号>`）——delta 复核的前提是上一轮冻结提交仍是当前被评提交的祖先（分支没 rebase 过）；rebase 过、上一轮冻结提交已不在当前提交历史里时不能只做 delta 复核，要按共同祖先重跑全量轮次或重新核对整段 diff（`--base-commit <旧提交号>` 在两者不是祖先关系时是直接比两份提交还是退回共同祖先，官方文档没写清，别赌它不漏掉 rebase 期间删改的改动）；非 Git 交付没有分支和提交，首轮没有上一轮副本，直接对这份冻结副本做全量评审（没有比较基线）；之后的 delta 轮次比较基线记上一轮那份不可变副本的哈希，评审者对两份副本比差异。不在 Git 仓库里的交付（如未入库的调研报告）没有提交号可冻结，每轮用一份新的不可变副本加内容哈希（如 sha256）作为该轮基线——改稿后另存新副本、不覆盖旧副本，delta 轮次以上一轮那份副本为比较基线——记录副本路径与哈希，评审者直接读这份副本、用记录的哈希标识它。有提交号的 Git 交付，评审者（subagent 与 worker）在按该提交号建的隔离检出里读稿，别共用可写工作区——轮次中改稿后同一工作区读到的是混合版本，报告对不上记录的提交号。建隔离检出按环境选：Orca 里用 `orca worktree create --repo <选择器> --base-branch <提交号> --name <名称>`（实测 head 即该提交号，别手工 `git worktree add` 绕过 Orca 的登记与清理，见第 25 节），其他环境用 `git worktree add --detach <路径> <提交号>` 或独立克隆。Orca 建工作区时按仓库的 setup 策略决定是否运行仓里的 setup 钩子（`--setup run|skip|inherit`）：会改被评文件的 setup 要跳过（`--setup skip`）或等它跑完、核对 `git status --porcelain` 为空且 `git rev-parse HEAD` 等于该提交号再开评，评审期间被评文件保持不变——setup 改过受跟踪文件时 HEAD 仍是记录的提交号，读到的工作区内容却已经不是该提交的内容了。轮次进行中要改稿，先把旧轮次标成仅对旧基线有效并在评审记录里开新轮次；改动攒到该轮全部报告回来再一次性落稿——Git 交付提交成新提交，非 Git 交付另存一份新副本——再登记新轮次的基线（提交号，或副本路径与哈希）和行数（新轮次只对这次提交或这份副本生效）。评审记录里每轮登记被评稿的提交号与行数（非 Git 交付登记副本路径、哈希与行数），引用位置用「小节号 + 原文短句」，裸行号必须带提交号（非 Git 交付带该轮副本的哈希），不许只写「vN」。中途换过基线的轮次不算 P0~P3 清零依据，要补一次小范围 delta 复核——核改动过的节及受影响的调用方或契约（改了接口定义时，未改动的调用方也要核，别只看改动行），优先找原评审者，原评审者渠道不可用或已中断时按本节替代规则找独立评审者并记录换人，逐条给「成立 / 已过时 / 新引入」三态。
 
-评审循环要有上限：同一问题修两轮还不过，就停下来找人决策，由人决定继续修还是登记为阻塞项；单条交付累计超过 5 轮还不收敛，也先停下把轮次台账（每轮基线提交号、新增和已关闭的问题数）报给人，由人定继续修还是登记阻塞项。P3 不豁免，P0~P3 全部清零前不能提 PR/MR。并行 worker 数量按机器和额度控制：起之前看一次内存、swap 和负载（macOS `vm_stat` / `sysctl vm.swapusage` / `uptime`，Linux `free` / `uptime`，Windows `Get-CimInstance Win32_OperatingSystem -Property TotalVisibleMemorySize,FreePhysicalMemory,SizeStoredInPagingFiles,FreeSpaceInPagingFiles` / `Get-CimInstance Win32_Processor`（`LoadPercentage`），对照见第 22 节），资源紧就先 `orca orchestration worker-release --dispatch <dispatch_id>` 收掉自己已结束的 worker、退出闲置会话再起新活；多路评审以 2~4 路为度，不叠着重活。评审者被 API 渠道中断时，这一轮不算完成，不能据此说 P0~P3 清零；续跑或换评审者补跑缺失部分。
+评审循环要有上限：同一问题修两轮还不过，就停下来找人决策，由人决定继续修还是登记为阻塞项；单条交付累计超过 5 轮还不收敛，也先停下把轮次台账（每轮基线提交号、新增和已关闭的问题数）报给人，由人定继续修还是登记阻塞项。P3 不豁免，P0~P3 全部清零前不能提 PR/MR。并行 worker 数量按机器和额度控制：起之前看一次内存、swap 和负载（macOS `vm_stat` / `sysctl vm.swapusage` / `uptime`，Linux `free` / `uptime`，Windows `Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory,SizeStoredInPagingFiles,FreeSpaceInPagingFiles` / `Get-CimInstance Win32_Processor | Select-Object DeviceID,LoadPercentage`（要接 `Select-Object`：这些 CIM 对象的默认格式列里没有内存/负载字段，不接看不到值），对照见第 22 节），资源紧就先 `orca orchestration worker-release --dispatch <dispatch_id>` 收掉自己已结束的 worker、退出闲置会话再起新活；多路评审以 2~4 路为度，不叠着重活。评审者被 API 渠道中断时，这一轮不算完成，不能据此说 P0~P3 清零；续跑或换评审者补跑缺失部分。
 
 别把“评审过了”当成“没问题”，也别拿 CI 绿代替评审。
 
@@ -666,7 +666,7 @@ spec 体系要全局统筹：维护一个索引（如 `docs/specs/README.md`）�
 
 **override 只在两个场景用。** `AGENTS.override.md` 非空时会整个顶掉同目录的 `AGENTS.md`，所以一般项目禁用——它会盖掉项目自己的约定。两个正当场景：
 
-- 发布物仓库：项目 `AGENTS.md` 就是全局文件全文（如本仓库；本仓库自身约 124 KB，在默认 32 KiB 下也只注入前 32,768 字节，README 的 WARNING 也写了这一点），在本地放一个小的 override（同样写进本地排除文件，别提交）挡住重复装载，避免同一份内容在项目链里再占一遍预算。前提是本机全局文件与仓库全文一致；对没有这份全局文件的贡献者，提交 override 会让项目约定静默失效。
+- 发布物仓库：项目 `AGENTS.md` 就是全局文件全文（如本仓库；本仓库自身约 125 KB，在默认 32 KiB 下也只注入前 32,768 字节，README 的 WARNING 也写了这一点），在本地放一个小的 override（同样写进本地排除文件，别提交）挡住重复装载，避免同一份内容在项目链里再占一遍预算。前提是本机全局文件与仓库全文一致；对没有这份全局文件的贡献者，提交 override 会让项目约定静默失效。
 - 超大文档仓库：放一个本地指引（写进本地排除文件，不入库），在 override 里先保留每次会话都必须遵守的安全边界和不变量，再写明“完整说明在 `AGENTS.md`，超出预算无法自动注入，开工前先 Read 完整文档，至少覆盖第 N 节（N 换成实际节号）”。只指向某一节会让其余必需规则既没注入、也没被要求读取；安全规则不能只押在按需读取上。
 
 本地排除文件用 `git rev-parse --git-path info/exclude` 定位：linked worktree 里 `.git` 是文件，直接写 `.git/info/exclude` 会找不到；定位到主仓库的 `info/exclude` 才能让本地 override 不出现在待提交文件里。顺序上先写入排除路径，并在仓库根用 `git check-ignore -v AGENTS.override.md` 确认命中（退出码 0），再创建 override；创建后再确认一次仍被忽略——中途中断时留下的未忽略 override 会被 `git add -A` 带进提交，提交后所有走 Codex 项目文档链的会话都会跳过仓库的 `AGENTS.md`。
@@ -793,7 +793,7 @@ Windows 上只要用 PowerShell，就用 7+ 的 `pwsh`，别用系统自带的 5
 | 看端口 | `lsof -i`；只查是否 listen 用 `nc -G <秒数> -z`（macOS）/ `nc -w <秒数> -z`（Linux，按实现） | `Get-NetTCPConnection` / `Test-NetConnection` |
 | 杀进程 | `kill` / `pkill` | `Stop-Process` / `taskkill` |
 | 找文件 | `find` / `rg --files` | `Get-ChildItem` / `rg --files` |
-| 看内存、swap 和负载 | `vm_stat` / `sysctl vm.swapusage` / `uptime`（macOS）、`free` / `uptime`（Linux） | 任务管理器 / `Get-CimInstance Win32_OperatingSystem -Property TotalVisibleMemorySize,FreePhysicalMemory,SizeStoredInPagingFiles,FreeSpaceInPagingFiles` / `Get-CimInstance Win32_Processor`（`LoadPercentage`） |
+| 看内存、swap 和负载 | `vm_stat` / `sysctl vm.swapusage` / `uptime`（macOS）、`free` / `uptime`（Linux） | 任务管理器 / `Get-CimInstance Win32_OperatingSystem \| Select-Object TotalVisibleMemorySize,FreePhysicalMemory,SizeStoredInPagingFiles,FreeSpaceInPagingFiles` / `Get-CimInstance Win32_Processor \| Select-Object DeviceID,LoadPercentage` |
 | 看进程是否空转（采样） | macOS：`sample <pid>`、`ps -o pid,pcpu,time -p <pid>`；Linux：`ps -o pid,pcpu,time,stat -p <pid>`、`top -H -p <pid>`、`cat /proc/<pid>/wchan` | 任务管理器 / `Get-Process -Id <pid>`（看 `CPU`、`Responding`） |
 | 临时目录 | `/tmp`、`$TMPDIR` | `%TEMP%` |
 | 挂载和磁盘 | `mount` / `umount` / `/proc/self/mountinfo` | `Get-Volume` / `mountvol` |
@@ -992,7 +992,7 @@ MCP 是真正的外部连接器/运行时。只有任务确实需要它的动态
 
 子代理默认只做独立的只读探索、检索和核验，不改文件、环境、进程、网络服务或版本控制状态。主代理负责取舍、编辑和最终验证，出处和没覆盖到的地方要留着。
 
-子代理和 worker 报告里的「文件:行号」、引号原文、哈希、「共 N 条」这类可核查的引用，**默认当未验证**：采信或转述之前自己 grep/read 一遍原文。核的结论要分开说：**核到了但不符**、**本地核不到**（浅克隆、没拉这个分支、对象不在）、**确认不存在**是三件事，别都写成「引用不存在」——核不到只能说「未能核实」，不能替它下结论。级别也是它估的，转述时写清「原判 P1，复核降 P2」。worker 的完成声明同理：报「已提交 / 已推送 / 门禁全绿 / 已修复 N 条」，采信或对外转述前自己跑命令核——本地提交看 `git rev-parse HEAD` / `git show <sha>`，推送用 `git ls-remote <remote> <ref>` 与记录 SHA 对比，PR head 用 `gh pr view <n> --json headRefOid`（或 Orca 的 PR 记录），门禁日志逐项看每个门禁的退出码和结果、有没有被跳过，别只看有没有结束标记（门禁失败或跳过也可能打出结束标记，「全绿」要逐项对得上），修复条数对冻结的评审报告或复评报告原文；给 worker 下修复指令前先读复评报告原文，问题计数自己对一遍再写。
+子代理和 worker 报告里的「文件:行号」、引号原文、哈希、「共 N 条」这类可核查的引用，**默认当未验证**：采信或转述之前自己 grep/read 一遍原文。核的结论要分开说：**核到了但不符**、**本地核不到**（浅克隆、没拉这个分支、对象不在）、**确认不存在**是三件事，别都写成「引用不存在」——核不到只能说「未能核实」，不能替它下结论。级别也是它估的，转述时写清「原判 P1，复核降 P2」。worker 的完成声明同理：报「已提交 / 已推送 / 门禁全绿 / 已修复 N 条」，采信或对外转述前自己跑命令核——本地提交看 `git rev-parse HEAD` / `git show <sha>`，推送用 `git ls-remote <remote> <ref>` 与记录 SHA 对比——`ls-remote` 查的是 remote 的 fetch 地址：先 `git remote get-url --push --all <remote>` 确认推送地址，若与 fetch 地址不同要按每个推送地址 `git ls-remote <url> <ref>` 各自比对，查不到就记未核实；PR head 用 `gh pr view <n> --json headRefOid`（或 Orca 的 PR 记录），门禁日志逐项看每个门禁的退出码和结果、有没有被跳过，别只看有没有结束标记（门禁失败或跳过也可能打出结束标记，「全绿」要逐项对得上），修复条数对冻结的评审报告或复评报告原文；给 worker 下修复指令前先读复评报告原文，问题计数自己对一遍再写。
 
 给评审者写 brief 时只写当前状态和判据，别写你自己对它的定性、也别复述历史争议——那些会被回声成被审对象的结论，看起来就像它替你确认了一遍。
 
