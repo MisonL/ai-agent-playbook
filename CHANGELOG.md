@@ -12,11 +12,12 @@
 
 - 按 2026-12-23 总结的本机 Agent 使用经验补齐五处开发规则（PR #65）：
   1. §13「多代理评审和分级」新增评审轮次纪律——轮次派出后被评稿提交号即冻结；送审前把要审的改动都提交，记录以该提交号为准，不拿未提交工作区当被评稿；轮次中要改稿先把旧轮次标成仅对旧基线有效并在评审记录里开新轮次，改动攒到该轮全部报告回来再一次性提交，提交后再登记新轮次的基线提交号和行数；每轮登记被评稿提交号与行数，引用位置用「小节号 + 原文短句」、裸行号必须带提交号、不许只写「vN」；中途换过基线的轮次不算 P0~P3 清零依据，须补一次只核改动节的小范围 delta 复核，优先找原评审者、不可用或中断时按本节替代规则找独立评审者并记录换人，逐条给「成立 / 已过时 / 新引入」三态。
-  2. §13 循环上限句补「单条交付累计超过 5 轮还不收敛，先停下报轮次台账（每轮基线提交号、新增和已关闭问题数）由人定」；原来的「并行 worker 按机器和额度控制」改为可执行判据——起之前看一次内存/swap/负载（macOS `vm_stat` / `sysctl vm.swapusage`，Linux `free` / `uptime`，Windows `Get-CimInstance Win32_OperatingSystem`，对照第 22 节），资源紧就先 `orca orchestration worker-release --dispatch <dispatch_id>` 收回自己已结束的 worker、退出闲置会话再起新活，多路评审以 2~4 路为度、不叠着重活。
+  2. §13 循环上限句补「单条交付累计超过 5 轮还不收敛，先停下报轮次台账（每轮基线提交号、新增和已关闭问题数）由人定」；原来的「并行 worker 按机器和额度控制」改为可执行判据——起之前看一次内存/swap/负载（macOS `vm_stat` / `sysctl vm.swapusage` / `uptime`，Linux `free` / `uptime`，Windows `Get-CimInstance Win32_OperatingSystem` / `Get-CimInstance Win32_Processor`（`LoadPercentage`），对照第 22 节），资源紧就先 `orca orchestration worker-release --dispatch <dispatch_id>` 收回自己已结束的 worker、退出闲置会话再起新活，多路评审以 2~4 路为度、不叠着重活。
   3. §13 评审对象段把文档类交付（README、教程、发布说明、设计/方案文档）并入评审门槛，补文档类分级（与代码或实测不一致、旧口径残留：影响行为/安全/发布 P0，其余关键但可局部修正 P1；悬空指向、无落点承诺 P2；结构措辞 P3）与改写必备的「旧内容回查」（旧文切句查落点，作废口径或敏感内容的删除要写理由）、同步迁移仓库已有反查守卫。
   4. §28 子代理/worker 报告段补「完成声明同理」：报「已提交 / 已推送 / 门禁全绿 / 已修复 N 条」，采信或转述前自己跑命令核——本地提交看 `git rev-parse HEAD` / `git show <sha>`、推送用 `git ls-remote <remote> <ref>` 比对 SHA、PR head 用 `gh pr view <n> --json headRefOid`、门禁日志看结束标记、修复条数对冻结评审/复评报告原文；给 worker 下修复指令前先读复评报告原文。
-  5. §25 起 worker 段补「先把本地默认分支 fast-forward 到远端（`git fetch` 后 `git pull --ff-only` 或等价显式同步，别用 push 代替）」（`--base-branch main` 吃本地分支，落后会从旧基线切出冲突 PR 且 worker 把旧基线事实当真；报告和评审记录写清基线提交号）；§13「从最新的默认分支切功能分支」补同口径的 fetch + fast-forward；§20 闲置会话句补关闭判据（做完无待办就退出关终端；长时间占 CPU 先用 `ps`、`sample <pid>`（macOS）看是否空转，是就关掉）；§18 公开地方脱敏句扩为具体占位符清单（银行/产品名、内部映射名、主机名、设备 ID、USB vendor:product 等厂商标识、真实路径与工单号）。
-  体积口径随正文增长同步：§17 发布物仓库条「约 110 KB」改为约 114 KB、文首「十一万字节左右」改为「十一万六千字节左右」，README WARNING「约 110 KB」改为约 114 KB。
+  5. §25 起 worker 段补默认分支同步（先 `git fetch`，在检出默认分支的干净工作树里 `git pull --ff-only`（`git -C <该工作树> pull --ff-only`），或 `git switch <默认分支>` 后 pull；`git pull --ff-only` 只同步当前分支，别在功能分支上拉，别用 push 代替）（`--base-branch main` 吃本地分支，落后会从旧基线切出冲突 PR 且 worker 把旧基线事实当真；报告和评审记录写清基线提交号）；§13「从最新的默认分支切功能分支」补同口径；§20 闲置会话句补关闭判据（做完无待办就退出关终端；长时间占 CPU 先用 `ps`、`sample <pid>`（macOS）或 §22 的替代命令看是否空转，是就关掉）；§18 公开地方脱敏句扩为具体占位符清单（银行/产品名、内部映射名、主机名、设备 ID、USB vendor:product 等厂商标识、真实路径与工单号）。
+  体积口径随正文增长同步：§17 发布物仓库条与 README WARNING 改为约 115 KB、文首改为「十一万七千字节左右」；§22 速查表同步把「看内存和 swap」改为看内存、swap 和负载（补 macOS/Linux `uptime`、Windows `LoadPercentage`）并新增「看进程是否空转（采样）」一行。
+
 
 ### Changed
 - 第 11 节「设计稿评审」与第 13 节「多代理评审和分级」的循环句补充阻塞项落地要求：确实修不了的，写成明确的阻塞项和负责人，由人决定，并记进 issue 或决策记录（§13 另带「只写在对话里会随会话结束丢失」的理由句）。这是 v1.3.0 发布前 PR #61 的 CodeRabbit 评审（第 3 轮）提的 §13 minor（阻塞项没有落地记录的地方），当时因真源不可改登记为遗留建议；§11 的同款缺口由 PR #63 的独立评审指出，已由真源作者补齐，本次随真源同步并入仓库。

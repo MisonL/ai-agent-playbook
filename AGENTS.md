@@ -24,7 +24,7 @@ Claude Code、Codex 按安装位置加载这一份（全局导入或项目根，
 - 先读「总则与做事方式」，再按任务查，不用从头背。
 - 规则是菜单，不是一次性全上的流程；小项目先保命，流程按风险逐步加。
 - 项目特有的流程、设计、机制放项目 AGENTS.md 或项目级 skill，不往全局堆。
-- 这份文件 1000 多行、十一万六千字节左右，几万 token 量级，读不读都占上下文，里面还有一半是条件性内容。**「整份」要看工具和装法**：Claude Code 用 `@` 导入会把文件整个读进来，导入不省上下文、最多四层；Codex 的全局 `~/.codex/AGENTS.md` 也整份载入，**但项目级会截断**——从仓库根到当前目录的各层 `AGENTS.md` 合计受 `project_doc_max_bytes` 限制，默认 32 KiB，这份文件放项目级只能进前 32,768 字节（拿长度可控的文件探过边界：32,768 完整，32,769 就丢尾巴），后面的节直接没有。（codex-cli 0.173.0 实测单文件边界：32,768 完整、32,769 截断；官方文档写「整条链合计」，`rust-v0.173.0` 源码 `codex-rs/core/src/agents_md.rs` 也是按文件依次扣减同一预算、超限截断到剩余字节，两者一致；多文件共享同一预算，别假设以后不变。）另外，`$CODEX_HOME`（默认 `~/.codex`）里的 `AGENTS.override.md` 去掉空白后仍有内容时，Codex 只读它、完全不读 `AGENTS.md`，本文件会静默失效；空文件、只有空格或换行都回退（0.173.0 实测 + 源码 `contents.trim()` 判空）。所以全局装整份可以，项目级只放该项目自己的约定；要按部分拆开只装常用的：第一、二部分（总则、安全与数据）当基线常开，第五、六部分（工具与环境、运行与收尾）按平台和使用场景选装。别为了省 token 把安全那部分拆掉，也别拆得更碎——规则之间要互相指得到。
+- 这份文件 1000 多行、十一万七千字节左右，几万 token 量级，读不读都占上下文，里面还有一半是条件性内容。**「整份」要看工具和装法**：Claude Code 用 `@` 导入会把文件整个读进来，导入不省上下文、最多四层；Codex 的全局 `~/.codex/AGENTS.md` 也整份载入，**但项目级会截断**——从仓库根到当前目录的各层 `AGENTS.md` 合计受 `project_doc_max_bytes` 限制，默认 32 KiB，这份文件放项目级只能进前 32,768 字节（拿长度可控的文件探过边界：32,768 完整，32,769 就丢尾巴），后面的节直接没有。（codex-cli 0.173.0 实测单文件边界：32,768 完整、32,769 截断；官方文档写「整条链合计」，`rust-v0.173.0` 源码 `codex-rs/core/src/agents_md.rs` 也是按文件依次扣减同一预算、超限截断到剩余字节，两者一致；多文件共享同一预算，别假设以后不变。）另外，`$CODEX_HOME`（默认 `~/.codex`）里的 `AGENTS.override.md` 去掉空白后仍有内容时，Codex 只读它、完全不读 `AGENTS.md`，本文件会静默失效；空文件、只有空格或换行都回退（0.173.0 实测 + 源码 `contents.trim()` 判空）。所以全局装整份可以，项目级只放该项目自己的约定；要按部分拆开只装常用的：第一、二部分（总则、安全与数据）当基线常开，第五、六部分（工具与环境、运行与收尾）按平台和使用场景选装。别为了省 token 把安全那部分拆掉，也别拆得更碎——规则之间要互相指得到。
 
 **阅读路径**
 
@@ -387,7 +387,7 @@ Claude Code、Codex 按安装位置加载这一份（全局导入或项目根，
 
 动手前先看默认分支、分支保护、`CONTRIBUTING.md`、CODEOWNERS 和 CI 配置。仓库用什么分支模型（trunk-based、Git Flow、GitLab Flow），就跟着用什么，别把自己的习惯强加给项目。
 
-从最新的默认分支切功能分支（本地有远端追踪时先 `git fetch`，再在干净工作树用 `git pull --ff-only` 等显式 fast-forward 把本地默认分支同步到远端；别用 push 代替）。一个分支/PR/MR 只做一件事，改动别铺太大。分支名用 `feat/`、`fix/`、`docs/`、`refactor/`、`test/`、`chore/`、`hotfix/` 开头，看一眼就知道是干什么的。
+从最新的默认分支切功能分支（本地有远端追踪时先 `git fetch`，再把本地默认分支 fast-forward 到远端：到检出默认分支的干净工作树里 `git pull --ff-only`（`git -C <该工作树> pull --ff-only`）；默认分支没被别处占用时也可先 `git switch <默认分支>` 再 `git pull --ff-only`。`git pull --ff-only` 只同步当前分支，在功能分支上拉不会更新默认分支；别用 push 代替）。一个分支/PR/MR 只做一件事，改动别铺太大。分支名用 `feat/`、`fix/`、`docs/`、`refactor/`、`test/`、`chore/`、`hotfix/` 开头，看一眼就知道是干什么的。
 
 提交信息跟着仓库的规矩走；没有明确规矩，就用 Conventional Commits：`feat:`、`fix:`、`docs:`、`refactor:`、`test:`、`chore:`。标题用祈使句，正文写清楚为什么改、影响什么，关联 issue（`Closes #123` / `Refs #123`）。
 
@@ -490,7 +490,7 @@ review 期间别强推正在被 review 的分支。非得推，先知会 reviewe
 
 评审轮次派出后，被评稿的提交号即冻结：送审前把要审的改动都提交，评审记录以该提交号为准（不拿未提交的工作区当被评稿）。轮次进行中要改稿，先把旧轮次标成仅对旧基线有效并在评审记录里开新轮次；改动攒到该轮全部报告回来再一次性提交，提交后再登记新轮次的基线提交号和行数（新轮次只对这次提交生效）。评审记录里每轮登记被评稿的提交号与行数，引用位置用「小节号 + 原文短句」，裸行号必须带提交号，不许只写「vN」。中途换过基线的轮次不算 P0~P3 清零依据，要补一次小范围 delta 复核——只核改动过的节，优先找原评审者，原评审者渠道不可用或已中断时按本节替代规则找独立评审者并记录换人，逐条给「成立 / 已过时 / 新引入」三态。
 
-评审循环要有上限：同一问题修两轮还不过，就停下来找人决策，由人决定继续修还是登记为阻塞项；单条交付累计超过 5 轮还不收敛，也先停下把轮次台账（每轮基线提交号、新增和已关闭的问题数）报给人，由人定继续修还是登记阻塞项。P3 不豁免，P0~P3 全部清零前不能提 PR/MR。并行 worker 数量按机器和额度控制：起之前看一次内存、swap 和负载（macOS `vm_stat` / `sysctl vm.swapusage`，Linux `free` / `uptime`，Windows `Get-CimInstance Win32_OperatingSystem`，对照见第 22 节），资源紧就先 `orca orchestration worker-release --dispatch <dispatch_id>` 收掉自己已结束的 worker、退出闲置会话再起新活；多路评审以 2~4 路为度，不叠着重活。评审者被 API 渠道中断时，这一轮不算完成，不能据此说 P0~P3 清零；续跑或换评审者补跑缺失部分。
+评审循环要有上限：同一问题修两轮还不过，就停下来找人决策，由人决定继续修还是登记为阻塞项；单条交付累计超过 5 轮还不收敛，也先停下把轮次台账（每轮基线提交号、新增和已关闭的问题数）报给人，由人定继续修还是登记阻塞项。P3 不豁免，P0~P3 全部清零前不能提 PR/MR。并行 worker 数量按机器和额度控制：起之前看一次内存、swap 和负载（macOS `vm_stat` / `sysctl vm.swapusage` / `uptime`，Linux `free` / `uptime`，Windows `Get-CimInstance Win32_OperatingSystem` / `Get-CimInstance Win32_Processor`（`LoadPercentage`），对照见第 22 节），资源紧就先 `orca orchestration worker-release --dispatch <dispatch_id>` 收掉自己已结束的 worker、退出闲置会话再起新活；多路评审以 2~4 路为度，不叠着重活。评审者被 API 渠道中断时，这一轮不算完成，不能据此说 P0~P3 清零；续跑或换评审者补跑缺失部分。
 
 别把“评审过了”当成“没问题”，也别拿 CI 绿代替评审。
 
@@ -666,7 +666,7 @@ spec 体系要全局统筹：维护一个索引（如 `docs/specs/README.md`）�
 
 **override 只在两个场景用。** `AGENTS.override.md` 非空时会整个顶掉同目录的 `AGENTS.md`，所以一般项目禁用——它会盖掉项目自己的约定。两个正当场景：
 
-- 发布物仓库：项目 `AGENTS.md` 就是全局文件全文（如本仓库；本仓库自身约 114 KB，在默认 32 KiB 下也只注入前 32,768 字节，README 的 WARNING 也写了这一点），在本地放一个小的 override（同样写进本地排除文件，别提交）挡住重复装载，避免同一份内容在项目链里再占一遍预算。前提是本机全局文件与仓库全文一致；对没有这份全局文件的贡献者，提交 override 会让项目约定静默失效。
+- 发布物仓库：项目 `AGENTS.md` 就是全局文件全文（如本仓库；本仓库自身约 115 KB，在默认 32 KiB 下也只注入前 32,768 字节，README 的 WARNING 也写了这一点），在本地放一个小的 override（同样写进本地排除文件，别提交）挡住重复装载，避免同一份内容在项目链里再占一遍预算。前提是本机全局文件与仓库全文一致；对没有这份全局文件的贡献者，提交 override 会让项目约定静默失效。
 - 超大文档仓库：放一个本地指引（写进本地排除文件，不入库），在 override 里先保留每次会话都必须遵守的安全边界和不变量，再写明“完整说明在 `AGENTS.md`，超出预算无法自动注入，开工前先 Read 完整文档，至少覆盖第 N 节（N 换成实际节号）”。只指向某一节会让其余必需规则既没注入、也没被要求读取；安全规则不能只押在按需读取上。
 
 本地排除文件用 `git rev-parse --git-path info/exclude` 定位：linked worktree 里 `.git` 是文件，直接写 `.git/info/exclude` 会找不到；定位到主仓库的 `info/exclude` 才能让本地 override 不出现在待提交文件里。顺序上先写入排除路径，并在仓库根用 `git check-ignore -v AGENTS.override.md` 确认命中（退出码 0），再创建 override；创建后再确认一次仍被忽略——中途中断时留下的未忽略 override 会被 `git add -A` 带进提交，提交后所有走 Codex 项目文档链的会话都会跳过仓库的 `AGENTS.md`。
@@ -793,7 +793,8 @@ Windows 上只要用 PowerShell，就用 7+ 的 `pwsh`，别用系统自带的 5
 | 看端口 | `lsof -i`；只查是否 listen 用 `nc -G <秒数> -z`（macOS）/ `nc -w <秒数> -z`（Linux，按实现） | `Get-NetTCPConnection` / `Test-NetConnection` |
 | 杀进程 | `kill` / `pkill` | `Stop-Process` / `taskkill` |
 | 找文件 | `find` / `rg --files` | `Get-ChildItem` / `rg --files` |
-| 看内存和 swap | `vm_stat` / `free` | 任务管理器 / `Get-CimInstance Win32_OperatingSystem` |
+| 看内存、swap 和负载 | `vm_stat` / `sysctl vm.swapusage` / `uptime`（macOS）、`free` / `uptime`（Linux） | 任务管理器 / `Get-CimInstance Win32_OperatingSystem` / `Get-CimInstance Win32_Processor`（`LoadPercentage`） |
+| 看进程是否空转（采样） | macOS：`sample <pid>`、`ps -o pid,pcpu,time -p <pid>`；Linux：`ps -o pid,pcpu,time,stat -p <pid>`、`top -H -p <pid>`、`cat /proc/<pid>/wchan` | 任务管理器 / `Get-Process -Id <pid>`（看 `CPU`、`Responding`） |
 | 临时目录 | `/tmp`、`$TMPDIR` | `%TEMP%` |
 | 挂载和磁盘 | `mount` / `umount` / `/proc/self/mountinfo` | `Get-Volume` / `mountvol` |
 | 重启 | `reboot` | `Restart-Computer` |
@@ -917,7 +918,7 @@ sudo 免密是可选项，只在专用开发机/测试机上考虑，别在生�
 
 终端用 `orca terminal` 读、等、发，别另起 ad-hoc PTY，也别靠猜判断终端状态。聊天/agent 会话用 `orca agent`（list/show/read/send/wait），带监管的 worker 用 `orca orchestration worker-start`；这三个别混。
 
-代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo id:<repo-id>`（`--repo` 要精确的仓库选择器 `id:`/`name:`/`path:`，不接受项目名；同项目就地起省掉它）。先看有没有人在做，别重复开。起 worker 前先把本地默认分支 fast-forward 到远端（`git fetch` 后 `git pull --ff-only` 或等价显式同步，别用 push 代替）——`--base-branch main` 吃的是本地分支，本地落后会从旧基线切出冲突 PR、worker 还会把旧基线事实当真；worker 报告和评审记录里写清基线提交号。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
+代码任务用 `orca orchestration worker-start --spec '…' --agent <agent>` 起 worker，新建独立工作区加 `--worktree new-child --repo id:<repo-id>`（`--repo` 要精确的仓库选择器 `id:`/`name:`/`path:`，不接受项目名；同项目就地起省掉它）。先看有没有人在做，别重复开。起 worker 前先把本地默认分支 fast-forward 到远端（先 `git fetch`，在检出默认分支的干净工作树里 `git pull --ff-only`（`git -C <该工作树> pull --ff-only`），或 `git switch <默认分支>` 后 pull；`git pull --ff-only` 只更新当前分支，别在功能分支上拉；别用 push 代替）——`--base-branch main` 吃的是本地分支，本地落后会从旧基线切出冲突 PR、worker 还会把旧基线事实当真；worker 报告和评审记录里写清基线提交号。spec 里写清楚“结束的时候发 worker_done”，发起的人负责验收。
 
 worker 因 API 渠道中断时，先用 `orca orchestration worker-read --dispatch <dispatch_id>` 看最后输出；还活着就 `orca orchestration send --to dispatch:<id> --subject '…'` 让它从断点继续；已经停了，确认退出且失败原因已变化后，用 `orca orchestration worker-start --task <task_id> --retry-of <dispatch_id> --agent <agent>` 重试原任务（按 Orca 1.4.299 `worker-start --help`：同机默认复用被重试 Dispatch 的工作区——不带 `--worktree`/`--terminal`；工作区没了会失败。旧版本不一定支持复用：1.4.205 上重试会落到调用者自己的工作区，协调者在主检出时重试就会落到 main 上、有写入风险（上游 issue #21442；修复 PR 2026-12-05 合并，issue 12-07 关闭），所以版本不确定或要钉住具体工作区时，显式加 `--worktree` 指定原工作区，新建工作区再加对的 `--repo`；从别处发起、要回到原机器就带同一个 `--on`，钉住本机可加 `--environment local`；换机器重试时 `--worktree` 选目标机上的工作区、`--on` 指向目标机——跨机从目标机工作区的现有状态开始：原机器未提交的改动不会跟过去，目标机工作区里已有的改动会原样参与。重试前在目标机把工作区准备干净（在要用的提交上、没有无关未提交改动；换到没人在用的工作区或新建，别动别人正在用的）；原任务依赖的未提交内容先自己转移（补丁/临时提交）或放弃重试。对已存在的目标工作区没有切提交的参数（新建工作区可用 `--base-branch`），任务里写个 commit 不会自动检出）——直接拿原 spec 再开是一个新任务，原任务不结算，依赖它的步骤会一直卡着；原因没变（如主机不可达）就报告，别重试。不要因为一次额度、限流或网络错误就判定任务失败。
 
