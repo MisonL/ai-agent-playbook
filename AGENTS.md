@@ -794,7 +794,7 @@ Windows 上只要用 PowerShell，就用 7+ 的 `pwsh`，别用系统自带的 5
 | 杀进程 | `kill` / `pkill` | `Stop-Process` / `taskkill` |
 | 找文件 | `find` / `rg --files` | `Get-ChildItem` / `rg --files` |
 | 看内存、swap 和负载 | `vm_stat` / `sysctl vm.swapusage` / `uptime`（macOS）、`free` / `uptime`（Linux） | 任务管理器 / `Get-CimInstance Win32_OperatingSystem \| Select-Object TotalVisibleMemorySize,FreePhysicalMemory,SizeStoredInPagingFiles,FreeSpaceInPagingFiles` / `Get-CimInstance Win32_Processor \| Select-Object DeviceID,LoadPercentage` |
-| 看进程是否空转（采样） | macOS：`sample <pid>`、`ps -o pid,pcpu,time -p <pid>`；Linux：`ps -o pid,pcpu,time,stat -p <pid>`、`top -H -p <pid>`、`cat /proc/<pid>/wchan` | 任务管理器 / `Get-Process -Id <pid> -Property Id,CPU,Responding`：`CPU` 是累计 CPU 秒数、默认表格也不显示 `Responding`，隔几秒采两次比差值（`(第 2 次 CPU - 第 1 次 CPU) / 间隔`）才是当前负载，再查 `Responding` 看是否挂起，不能靠单次输出下结论 |
+| 看进程是否空转（采样） | macOS：`sample <pid>`、`ps -o pid,pcpu,time -p <pid>`；Linux：`ps -o pid,pcpu,time,stat -p <pid>`、`top -H -p <pid>`、`cat /proc/<pid>/wchan` | 任务管理器 / `Get-Process -Id <pid> | Select-Object Id,CPU,Responding`（`Get-Process` 没有 `-Property` 参数，要接 `Select-Object`）：`CPU` 是累计 CPU 秒数、默认表格也不显示 `Responding`，隔几秒采两次比差值（`(第 2 次 CPU - 第 1 次 CPU) / 间隔`）才是当前负载；`Responding` 只反映有没有主窗口响应、无主窗口的 CLI 进程恒为 true，别靠它判挂起——看两次采样的 CPU 有没有在涨 |
 | 临时目录 | `/tmp`、`$TMPDIR` | `%TEMP%` |
 | 挂载和磁盘 | `mount` / `umount` / `/proc/self/mountinfo` | `Get-Volume` / `mountvol` |
 | 重启 | `reboot` | `Restart-Computer` |
