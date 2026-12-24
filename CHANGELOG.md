@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [v1.4.0] - 2026-12-24
+
 > PR：[#63](https://github.com/MisonL/ai-agent-playbook/pull/63)、[#64](https://github.com/MisonL/ai-agent-playbook/pull/64)、[#65](https://github.com/MisonL/ai-agent-playbook/pull/65)
 
 ### Added
