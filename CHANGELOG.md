@@ -6,7 +6,7 @@
 
 ## [v1.4.0] - 2026-12-24
 
-> PR：[#63](https://github.com/MisonL/ai-agent-playbook/pull/63)、[#64](https://github.com/MisonL/ai-agent-playbook/pull/64)、[#65](https://github.com/MisonL/ai-agent-playbook/pull/65)
+> PR：[#63](https://github.com/MisonL/ai-agent-playbook/pull/63)、[#64](https://github.com/MisonL/ai-agent-playbook/pull/64)、[#65](https://github.com/MisonL/ai-agent-playbook/pull/65)、[#66](https://github.com/MisonL/ai-agent-playbook/pull/66)
 
 ### Added
 - 第 13 节「多代理评审和分级」补一段非代码产出的评审门槛：调研报告、方案对比、选型结论、可行性判断同样先评审再交付，循环到 P0、P1、P2、P3 全部清零，并给出这类产出的分级对应（结论或数据错 P0、关键依据站不住或漏决定性约束 P1、前提边界与对比维度缺失 P2、结构措辞与指向失效 P3），出处缺失按 P1/P2 处理、推断与未覆盖分开标。此前正文只覆盖代码（§13）和设计稿（§11），调研类交付没有任何评审条目，P3 在这类产出上等于没被要求过。第 18 节加同口径的收口句、第 30 节速查表加「调研/方案评审」一行；§17 的本仓库体积口径改为约 110 KB、README 的行数改为约 1100 行，随正文同步。
